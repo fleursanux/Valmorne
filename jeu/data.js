@@ -10,14 +10,14 @@ const STATS={
  defp:['+{} % de défense',10,40], rF:['Résistance au feu +{} %',6,20], rL:['Résistance à la foudre +{} %',6,20], rC:['Résistance au froid +{} %',6,20], rP:['Résistance au poison +{} %',6,20], rA:['Toutes les résistances +{} %',4,11],
  mf:['+{} % de chances de trouver mieux',6,20], gf:['+{} % d’or',15,50], ms:['+{} % de vitesse de marche',5,14], ll:['{} % de vie volée par coup',1,4], reg:['Régénère {} vie par seconde',1,3,1], esq:['+{} % d’esquive',2,6],
  sk:['+{} à toutes les compétences',1,1], thorn:['Renvoie {} dégâts',3,8,1], ex:['{} % de chances d’explosion à la mort d’un ennemi',5,12], pieges:['+{} piège en même temps',1,1],
- gel:['{} % de chances de glacer l’ennemi frappé',3,8], ecl:['{} % de chances de foudroyer autour de toi en frappant',3,8]
+ gel:['{} % de chances de glacer l’ennemi frappé',3,8], ecl:['{} % de chances de foudroyer autour de toi en frappant',3,8], pen:['Ignore {} % des résistances ennemies',5,12]
 };
 const statTxt=(k,v)=>STATS[k][0].replace('{}',v);
-const PFX={ed:'de cruauté',feu:'de brasier',fou:'d’orage',ias:'de vivacité',cast:'d’adresse',crit:'de précision',vie:'de vigueur',mana:'de mystère',forc:'du taureau',dex:'du lynx',vit:'de l’ours',ene:'du sage',defp:'de fer',rF:'de braise',rL:'de cuivre',rC:'de givre',rP:'de lierre',rA:'de prisme',mf:'du pilleur',gf:'d’avarice',ms:'du coureur',ll:'du vampire',reg:'de sève',esq:'du voile',thorn:'d’épines'};
+const PFX={ed:'de cruauté',feu:'de brasier',fou:'d’orage',ias:'de vivacité',cast:'d’adresse',crit:'de précision',vie:'de vigueur',mana:'de mystère',forc:'du taureau',dex:'du lynx',vit:'de l’ours',ene:'du sage',defp:'de fer',rF:'de braise',rL:'de cuivre',rC:'de givre',rP:'de lierre',rA:'de prisme',mf:'du pilleur',gf:'d’avarice',ms:'du coureur',ll:'du vampire',reg:'de sève',esq:'du voile',pen:'de rupture',thorn:'d’épines'};
 
 /* ---- Bases : emplacement, taille dans le sac (l × h), noms par palier de niveau ---- */
 const BASES={
- arme:{w:1,h:3,n:['Griffes de fer','Katars courbes','Serres d’acier','Lames jumelles','Griffes runiques'],a:['ed','feu','fou','ias','cast','crit','ll','dex','forc']},
+ arme:{w:1,h:3,n:['Griffes de fer','Katars courbes','Serres d’acier','Lames jumelles','Griffes runiques'],a:['ed','feu','fou','ias','cast','crit','ll','dex','forc','pen']},
  casque:{w:2,h:2,n:['Capuche','Casque clouté','Heaume','Masque de guerre','Couronne d’os'],a:['vie','mana','defp','rF','rL','rC','rP','mf','ene','crit']},
  torse:{w:2,h:3,n:['Cuir bouilli','Brigandine','Cotte de mailles','Plates légères','Cuirasse d’ombre'],a:['vie','defp','vit','rA','rF','rL','rC','rP','thorn','reg']},
  bouclier:{w:2,h:2,n:['Targe','Rondache','Écu','Pavois','Égide'],a:['defp','rA','rF','rL','rC','rP','esq','vie','thorn']},
@@ -54,18 +54,33 @@ const SETS={
  pilleur:{n:'Butin du Pilleur',tint:0x4a7a3a,p:{casque:['Bandeau du Pilleur',{mf:20,esq:3}],gants:['Doigts du Pilleur',{mf:15,crit:4}],bottes:['Fuite du Pilleur',{ms:20,gf:40}],anneau:['Part du Pilleur',{mf:20,vie:10}]},b:{2:{mf:30},3:{ex:25},4:{mf:60,sk:1}}}
 };
 
-/* ---- Compétences ---- */
+/* ---- Compétences : trois voies, et des liens entre elles ---- */
+const VOIES={feu:{n:'Voie du feu',c:'#ff8a40',t:'Brûle les foules et fait sauter les corps. Redoutable contre les morts-vivants, freinée par les démons.'},orage:{n:'Voie de l’orage',c:'#8fb4ff',t:'Pièges et éclairs qui sautent d’une cible à l’autre. Redoutable contre les démons, freinée par les bêtes.'},ombre:{n:'Voie de l’ombre',c:'#c8a0ff',t:'Griffes, poison et mouvement. Redoutable contre les bêtes et les vivants, freinée par les morts-vivants.'},'':{n:'Commun',c:'#d8c8a0',t:'Utile à toutes les voies.'}};
 const SKILLS={
- griffe:{n:'Taillade',i:'claw',lv:1,k:'Clic',d:s=>`Frappe tout ce qui est devant toi : ${s.pc} % des dégâts de l’arme. Rend 3 essence par ennemi touché.`,m:0,cd:0,b:100,g:14},
- feu:{n:'Sillage de feu',i:'fire',lv:1,k:'1',d:s=>`Un éventail de flammes traverse les rangs ennemis et brûle le sol : ${s.pc} % en dégâts de feu.`,m:6,cd:.42,b:62,g:11},
- bond:{n:'Pas de l’ombre',i:'dash',lv:2,k:'2',d:s=>`Traverse les ennemis en un éclair, sans subir de dégâts : ${s.pc} % à ceux que tu croises.`,m:5,cd:2.6,b:90,g:10},
- foudre:{n:'Sentinelle d’orage',i:'bolt',lv:4,k:'3',d:s=>`Pose un piège qui foudroie en ligne : ${s.pc} % par éclair. ${s.nb} pièges à la fois.`,m:9,cd:.35,b:58,g:10},
- cadavre:{n:'Déflagration',i:'boom',lv:7,k:'4',d:s=>`Fait exploser les cadavres proches de la cible : ${s.pc} % chacun, et jusqu’à 25 % de la vie du mort.`,m:8,cd:.5,b:110,g:13},
- double:{n:'Double d’ombre',i:'twin',lv:11,k:'5',d:s=>`Appelle ton ombre pendant 40 secondes. Elle attaque avec ${s.pc} % de tes dégâts et attire les coups.`,m:25,cd:12,b:60,g:9},
- venin:{n:'Lames venimeuses',i:'venom',lv:3,p:1,d:s=>`Passif : tes coups de griffes empoisonnent pour ${s.v} % des dégâts en 3 secondes.`,v:p=>p?20+p*12:0},
- voile:{n:'Voile fuyant',i:'veil',lv:6,p:1,d:s=>`Passif : ${s.v} % de chances d’esquiver un coup.`,v:p=>p?Math.round(38*(1-Math.pow(.88,p))):0},
- sang:{n:'Sang-froid',i:'drop',lv:9,p:1,d:s=>`Passif : +${s.v} % de vie maximale et de récupération d’essence.`,v:p=>p*5}
+ griffe:{n:'Taillade',i:'claw',vo:'ombre',lv:1,k:'Clic',d:s=>`Frappe tout ce qui est devant toi : ${s.pc} % des dégâts de l’arme. Rend 3 essence par ennemi touché.`,m:0,cd:0,b:100,g:14},
+ feu:{n:'Sillage de feu',i:'fire',vo:'feu',lv:1,d:s=>`Un éventail de flammes traverse les rangs ennemis et brûle le sol : ${s.pc} % en dégâts de feu.`,m:6,cd:.42,b:62,g:11},
+ cendres:{n:'Cendres ardentes',i:'braise',vo:'feu',lv:5,p:1,d:s=>`Passif : tes dégâts de feu brûlent encore l’ennemi, pour ${s.v} % du coup en 3 secondes.`,v:p=>p?14+p*5:0},
+ cadavre:{n:'Déflagration',i:'boom',vo:'feu',lv:7,d:s=>`Fait exploser les cadavres proches de la cible : ${s.pc} % chacun, et jusqu’à 25 % de la vie du mort.`,m:8,cd:.5,b:110,g:13},
+ meteore:{n:'Pluie de cendres',i:'meteor',vo:'feu',lv:14,d:s=>`Six rochers en feu s’écrasent sur la zone visée : ${s.pc} % chacun en dégâts de feu.`,m:18,cd:3,b:125,g:16},
+ foudre:{n:'Sentinelle d’orage',i:'bolt',vo:'orage',lv:4,d:s=>`Pose un piège qui foudroie en ligne : ${s.pc} % par éclair. ${s.nb} pièges à la fois.`,m:9,cd:.35,b:58,g:10},
+ nova:{n:'Couronne d’orage',i:'nova',vo:'orage',lv:6,d:s=>`Un anneau d’éclairs frappe tout ce qui t’entoure : ${s.pc} % en dégâts de foudre.`,m:12,cd:1.1,b:115,g:15},
+ chaine:{n:'Fouet d’éclair',i:'chain',vo:'orage',lv:12,d:s=>`Un éclair bondit d’un ennemi à l’autre : ${s.pc} % à ${s.sauts} cibles au plus.`,m:7,cd:.45,b:120,g:15},
+ bond:{n:'Pas de l’ombre',i:'dash',vo:'ombre',lv:2,d:s=>`Traverse les ennemis en un éclair, sans subir de dégâts : ${s.pc} % à ceux que tu croises.`,m:5,cd:2.6,b:90,g:10},
+ venin:{n:'Lames venimeuses',i:'venom',vo:'ombre',lv:3,p:1,d:s=>`Passif : tes coups de griffes empoisonnent pour ${s.v} % des dégâts en 3 secondes.`,v:p=>p?20+p*12:0},
+ voile:{n:'Voile fuyant',i:'veil',vo:'ombre',lv:6,p:1,d:s=>`Passif : ${s.v} % de chances d’esquiver un coup.`,v:p=>p?Math.round(38*(1-Math.pow(.88,p))):0},
+ danse:{n:'Danse des lames',i:'spin',vo:'ombre',lv:9,d:s=>`Tu tournoies pendant une seconde, en restant libre de tes mouvements : ${s.pc} % à tout ce qui t’approche, huit fois.`,m:10,cd:2.2,b:46,g:6.5},
+ double:{n:'Double d’ombre',i:'twin',vo:'ombre',lv:11,d:s=>`Appelle ton ombre pendant 40 secondes. Elle attaque avec ${s.pc} % de tes dégâts et attire les coups.`,m:25,cd:12,b:60,g:9},
+ marque:{n:'Marque funeste',i:'mark',vo:'',lv:10,d:s=>`Maudit la zone visée pendant 7 secondes : les ennemis y subissent ${s.v} % de dégâts en plus et perdent 40 points de résistance, quelle qu’elle soit.`,m:9,cd:1.2,b:0,g:0,v:p=>p?10+p*2:0},
+ sang:{n:'Sang-froid',i:'drop',vo:'',lv:9,p:1,d:s=>`Passif : +${s.v} % de vie maximale et de récupération d’essence.`,v:p=>p*5}
 };
+/* liens : chaque point placé dans la compétence de gauche renforce celle de droite (en %) */
+const LIENS={feu:{cadavre:3,meteore:3,cendres:2},cadavre:{feu:3,cendres:2},meteore:{feu:4,cadavre:2},foudre:{nova:3,chaine:3},nova:{foudre:3,chaine:3},chaine:{foudre:3,nova:3},griffe:{danse:3,venin:2,bond:2},bond:{griffe:3,voile:2},danse:{griffe:4,bond:2,venin:2},double:{griffe:3,bond:2}};
+/* postures : une seule à la fois, gratuite, pour toi et ton mercenaire */
+const POSTURES={
+ lame:{n:'Posture de la lame',lv:4,c:'#ff6a50',el:'feu',t:l=>`+${20+Math.floor(l/4)} % de dégâts pour toi et ton mercenaire.`},
+ vent:{n:'Posture du vent',lv:8,c:'#8fd0ff',el:'froid',t:l=>`+${12+Math.floor(l/10)} % de vitesse de marche, d’attaque et de pose.`},
+ pierre:{n:'Posture de la pierre',lv:12,c:'#d8c090',el:'or',t:l=>`−${16+Math.floor(l/8)} % de dégâts subis, +10 à toutes les résistances.`},
+ soif:{n:'Posture de la soif',lv:18,c:'#c0304a',el:'sang',t:l=>'Chaque ennemi abattu te rend 2 % de ta vie et 3 essence.'}};
 
 /* ---- Monstres : corps (forme), vie/dégâts/vitesse relatifs ---- */
 const MOBS={
@@ -104,7 +119,7 @@ ZONES[8]={n:'Cime du Serment',e:['Le sommet enneigé'],th:'cime',m:['loupb','gel
 /* autels : un pouvoir pendant 30 secondes */
 const ALTARS={fureur:{n:'Autel de fureur',t:'Dégâts +60 %',c:0xff4020},hate:{n:'Autel de célérité',t:'Vitesse +40 %',c:0xffd040},egide:{n:'Autel d’égide',t:'Dégâts subis −50 %',c:0x60a0ff},fortune:{n:'Autel de fortune',t:'Meilleur butin, plus d’or',c:0x50e060},source:{n:'Autel de source',t:'Vie et essence se régénèrent vite',c:0xc070ff}};
 const MERC=l=>120+l*l*2+l*40; /* prix du mercenaire */
-const DUR=[{hp:1,d:1},{hp:1.6,d:1.9},{hp:2.4,d:2.7}]; /* dureté des monstres : Normal, Cauchemar, Enfer */
+const DUR=[{hp:1,d:1},{hp:2.1,d:2},{hp:4,d:3}]; /* dureté des monstres : Normal, Cauchemar, Enfer */
 const wpKey=(d,z,f)=>z>5?200+d*10+z:d*10+z*2+f; /* une balise par niveau : 10 par difficulté */
 const PARCH=l=>8+l*2;
 const DIFF=['Normal','Cauchemar','Enfer'];
@@ -146,14 +161,14 @@ const MOTS=[
  {id:'braise',n:'Braise vive',s:['arme'],r:['keth','vorn'],st:{feu:35,ed:20,ex:10},i:'Une arme. Le feu d’abord, la force ensuite.'},
  {id:'rempart',n:'Double rempart',s:['torse','bouclier'],r:['vorn','vorn'],st:{defp:60,rA:8,vie:12},i:'De quoi te couvrir. Deux fois la même pierre, la plus humble.'},
  {id:'veille',n:'Longue veille',s:['casque'],r:['isk','vorn'],st:{vie:16,rC:25,reg:2},i:'Un casque. Le givre, puis la première des runes.'},
- {id:'gelnoir',n:'Gel noir',s:['arme'],r:['isk','nehl'],st:{gel:18,crit:7,ed:25},i:'Une arme. Le givre précède l’œil juste.'},
- {id:'orage',n:'Orage captif',s:['arme'],r:['thar','keth','thar'],st:{fou:55,ecl:16,cast:12},i:'Une arme à trois châsses. La braise prise entre deux éclairs.'},
+ {id:'gelnoir',n:'Gel noir',s:['arme'],r:['isk','nehl'],st:{gel:18,crit:7,ed:25,pen:12},i:'Une arme. Le givre précède l’œil juste.'},
+ {id:'orage',n:'Orage captif',s:['arme'],r:['thar','keth','thar'],st:{fou:55,ecl:16,cast:12,pen:10},i:'Une arme à trois châsses. La braise prise entre deux éclairs.'},
  {id:'corbeau',n:'Œil du corbeau',s:['casque'],r:['nehl','zael'],st:{mf:45,crit:5,esq:4},i:'Un casque. L’œil juste, puis la main vive.'},
  {id:'ecorce',n:'Vieille écorce',s:['torse'],r:['rum','isk','vorn'],st:{reg:6,rA:16,vie:30},i:'Une armure à trois châsses. Le sang, le givre, la force.'},
  {id:'soif',n:'Soif éternelle',s:['arme'],r:['rum','nehl','rum'],st:{ll:6,ias:18,ed:45},i:'Une arme à trois châsses. Le sang ouvre et ferme la marche.'},
  {id:'vents',n:'Miroir des vents',s:['bouclier'],r:['thar','zael'],st:{esq:9,ms:10,rL:30,thorn:18},i:'Un bouclier. L’éclair, puis la main vive.'},
- {id:'roi',n:'Brasier du roi',s:['arme'],r:['keth','ushar','keth'],st:{feu:85,ex:25,sk:1},i:'Une arme à trois châsses. La ruine couchée entre deux braises.'},
- {id:'hiver',n:'Serment d’hiver',s:['arme'],r:['isk','myrr','isk'],st:{gel:30,ecl:18,ed:75},i:'Une arme à trois châsses. La tempête dort entre deux givres.'},
+ {id:'roi',n:'Brasier du roi',s:['arme'],r:['keth','ushar','keth'],st:{feu:85,ex:25,sk:1,pen:18},i:'Une arme à trois châsses. La ruine couchée entre deux braises.'},
+ {id:'hiver',n:'Serment d’hiver',s:['arme'],r:['isk','myrr','isk'],st:{gel:30,ecl:18,ed:75,pen:20},i:'Une arme à trois châsses. La tempête dort entre deux givres.'},
  {id:'muette',n:'Couronne muette',s:['casque'],r:['oghm','myrr'],st:{sk:2,rA:18,mana:20},i:'Un casque. La plus rare des runes, puis la tempête.'},
  {id:'coeur',n:'Cœur ancien',s:['torse'],r:['oghm','ushar','myrr'],st:{sk:2,rA:22,vie:45,ex:15},i:'Une armure à trois châsses. Les trois dernières runes, la plus rare en tête, la tempête en queue.'}];
 const motDe=it=>it&&it.ch&&it.g&&it.g.length===it.ch?MOTS.find(m=>m.s.includes(it.slot)&&m.r.length===it.ch&&m.r.every((k,i)=>it.g[i]===k)):null;
@@ -186,3 +201,35 @@ BOSS.kharoum.ph=[['cache','Le sable te connaît déjà.','froid'],['pluie','Tout
 BOSS.hierophante.ph=[['doubles','Laquelle de mes voix écoutes-tu ?'],['pluie','Que les eaux d’en haut répondent !','foudre']];
 BOSS.azgaroth.ph=[['urnes','La forge me répare, insecte.'],['pluie','Brûle avec moi !','feu']];
 const CRI={mordrain:'Qui marche sur mes morts ?',ysmelda:'Approche. Mes enfants ont faim.',kharoum:'Encore une caravane.',hierophante:'Tu respires. C’est une erreur.',azgaroth:'Je suis le feu qui t’attendait.'};
+
+/* ================= FAMILLES : ce qu’elles craignent, ce qui les freine ================= */
+const FAM={mort:{n:'Mort-vivant',np:'Morts-vivants',c:'#b8e0a0',res:{feu:-35,phys:28,poison:75},t:'Le feu les consume. Les lames glissent sur leurs os, et le poison ne leur fait presque rien.'},
+ bete:{n:'Bête',np:'Bêtes',c:'#e0b070',res:{phys:-25,poison:-30,foudre:38},t:'Les coups et le poison les abattent vite. Leur cuir disperse la foudre.'},
+ demon:{n:'Démon',np:'Démons',c:'#ff8070',res:{foudre:-35,feu:50},t:'Nés du feu, ils n’en craignent rien. La foudre les déchire.'},
+ homme:{n:'Vivant',np:'Vivants',c:'#a8c8ff',res:{poison:-40,phys:-10,foudre:15,feu:15},t:'De chair et de sang : le poison et l’acier suffisent.'}};
+{const F={mort:'os archer goule colosse momie noye spectre gele',bete:'araignee cracheuse couvee scarabee loup loupb ogre',demon:'diablotin forgeur sorcier brule mimique grippe',homme:'officiant pillard prophete incendiaire gardien'};for(const f in F)for(const k of F[f].split(' '))MOBS[k].fam=f;
+ MOBS.noye.res={foudre:-30,feu:15};MOBS.scarabee.res={foudre:70};MOBS.spectre.res={phys:45};MOBS.gardien.res={poison:75,phys:20};MOBS.gardien.fam='mort';for(const[k,f]of[['mordrain','mort'],['ysmelda','bete'],['kharoum','bete'],['hierophante','homme'],['azgaroth','demon']])BOSS[k].fam=f}
+const ELN={phys:'les coups',feu:'le feu',foudre:'la foudre',poison:'le poison',froid:'le froid'},ELD={phys:'aux coups',feu:'au feu',foudre:'à la foudre',poison:'au poison',froid:'au froid'};
+/* ================= AURAS DU MERCENAIRE : deux runes dans son médaillon, l’ordre ne compte pas ================= */
+const AURAS=[
+ {r:['keth','vorn'],n:'Aura de fureur',c:'feu',t:'+18 % de dégâts',f:d=>{d.mult*=1.18}},
+ {r:['isk','vorn'],n:'Aura de garde',c:'froid',t:'−12 % de dégâts subis',f:d=>{d.red+=.12}},
+ {r:['isk','keth'],n:'Aura de clarté',c:'foudre',t:'L’essence revient trois fois plus vite',f:d=>{d.mreg*=3}},
+ {r:['thar','vorn'],n:'Aura de hâte',c:'or',t:'+10 % de vitesse de marche, d’attaque et de pose',f:d=>{d.ms*=1.1;d.ias*=1.1;d.cast*=1.1}},
+ {r:['nehl','keth'],n:'Aura du chasseur',c:'or',t:'+45 % de trouvaille, +5 % de coups critiques',f:(d,s)=>{s.mf+=45;d.crit+=5}},
+ {r:['rum','isk'],n:'Aura de sève',c:'poison',t:'Régénère 1 % de la vie par seconde',f:(d,s)=>{s.reg+=d.hp*.01}},
+ {r:['thar','nehl'],n:'Aura de rupture',c:'ombre',t:'Ignore 20 % des résistances ennemies',f:(d,s)=>{s.pen+=20}},
+ {r:['zael','rum'],n:'Aura de sang',c:'sang',t:'+4 % de vie volée, +10 % de dégâts',f:(d,s)=>{s.ll+=4;d.mult*=1.1}},
+ {r:['myrr','ushar'],n:'Aura des tempêtes',c:'foudre',t:'+30 % de dégâts',f:d=>{d.mult*=1.3}},
+ {r:['oghm','zael'],n:'Aura royale',c:'or',t:'+1 à toutes les compétences, +12 % de dégâts',f:(d,s)=>{s.sk+=1;d.mult*=1.12},av:1}];
+const auraDe=l=>l&&l.length===2?AURAS.find(a=>a.r.every(k=>l.includes(k))&&(l[0]!==l[1])):null;
+/* ================= CHASSE : terre maudite du jour et contrats ================= */
+const jour=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const MAUX={nuee:{n:'Nuée',t:'moitié plus d’ennemis'},vifs:{n:'Sang vif',t:'ennemis plus rapides, expérience +30 %'},riche:{n:'Veine d’or',t:'or et pierres deux fois plus fréquents'},nuit:{n:'Nuit sans lune',t:'obscurité, trouvaille +40 %'},colere:{n:'Colère',t:'ennemis plus violents, meilleurs objets'}};
+const terreDuJour=(c,j=jour())=>{let x=j*2654435761%4294967296;const R=n=>{x=(x*1664525+1013904223)%4294967296;return Math.floor(x/4294967296*n)};R(3);const Z=[6,0,1,7,2,3,8,4],z=Z[R(8)],k=Object.keys(MAUX),a=k.splice(R(5),1)[0],b=k[R(4)];return{j,z,maux:[a,b]}};
+const PRIME={pierre:'une rune ou une gemme rare',charme:'un charme puissant',objet:'un objet unique ou d’ensemble'};
+/* ================= TITRES ================= */
+const TITRES=[
+ ['veilleuse','la Veilleuse','Vaincs Azgaroth en Normal',c=>c.prog>=5],['rois','la Tueuse de rois','Vaincs Azgaroth en Cauchemar',c=>c.prog>=10],['indomptee','l’Indomptée','Vaincs Azgaroth en Enfer',c=>c.prog>=15],['reine',', Reine de Valmorne','Abats les Trois Couronnes',c=>c.uber>0],['immortelle','l’Immortelle','Finis l’Enfer en Extrême, avec une seule vie',c=>c.hc&&c.prog>=15],
+ ['liberatrice','la Libératrice','Accomplis les huit quêtes du Normal',c=>ORDREQ.every(z=>c.q['0_'+z]?.e>=2)],['runiste','la Runiste','Réveille les treize combinaisons de runes',()=>G.S.mots.length>=MOTS.length],['intouchable','l’Intouchable','Vaincs un boss sans subir un seul coup',c=>c.st.intact],['traqueuse','la Traqueuse','Abats dix Fléaux',c=>c.st.fleau>=10],['main','Main des Veilleurs','Remplis vingt-cinq contrats',c=>c.st.contrat>=25],['faucheuse','la Faucheuse','Abats cinq mille ennemis',c=>c.kills>=5000],['eclipse','Fille de l’éclipse','Survis à dix éclipses',c=>c.st.eclipse>=10]];
+const titre=c=>{const t=TITRES.find(t=>t[0]===c.tp);return t?(t[1][0]===','?t[1]:' '+t[1]):''};

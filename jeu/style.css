@@ -75,3 +75,11 @@ input[type=text],textarea{font:inherit;font-size:16px;color:var(--os);background
 body::before{content:"";position:fixed;inset:0;z-index:8;pointer-events:none;box-shadow:inset 0 0 0 #000,inset 0 0 0 #000;transition:box-shadow .45s}body.cine::before{box-shadow:inset 0 11vh 0 #000,inset 0 -11vh 0 #000}body.cine :is(#hud,#menu,#lieu,#cible,#journal){opacity:0}#hud,#lieu{transition:opacity .3s}body.cine #annonce{top:auto;bottom:16vh;z-index:9}
 @media(max-width:430px){#menu{gap:4px}#menu button{width:43px;height:44px;padding:8px}}
 @media(max-width:760px){#annonce{top:38%}}
+
+/* voies, postures, titres */
+.voie{border-top:2px solid currentColor;padding-top:10px;margin-top:22px!important}.lie{font-size:14.5px!important;color:#b8a878!important;margin-top:3px!important}.lie b{color:#ecd48c}
+.tch{display:flex;align-items:center;gap:5px;margin-top:6px}.tch button{min-width:38px;min-height:38px;padding:4px}.tch .sel,.ligne .sel{border-color:#ffd37a;background:linear-gradient(#6a5226,#3a2c14)}
+.pos,.tit{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:6px 0 4px}.pos button,.tit button{text-align:left;padding:9px 11px;line-height:1.25}.pos small,.tit small{display:block;font-size:14.5px;color:#c4b797;margin-top:3px}.pos b{color:var(--p)}.pos .sel,.tit .sel{border-color:#ffd37a;box-shadow:inset 0 0 18px #ffd37a30}.tit b{font:700 17px "Alegreya SC",serif}
+.maud{background:linear-gradient(#4a1c5a,#1c0c28);border-color:#c080e8}.sk.po svg{padding:9px}.tac #slots .po{width:50px;height:50px}
+#cible{width:min(430px,62vw)}
+.ligne button{flex:none}.tch{flex-wrap:wrap}.tch .mut{flex:none;margin-right:3px}.tac .tch .mut{width:100%}
