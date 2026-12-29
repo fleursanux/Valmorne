@@ -95,14 +95,19 @@ const areaLevel=(d,z,f)=>z===5?50:z>5?1+d*16+{6:0,9:3,7:6,10:9,8:12}[z]:Math.rou
 const mobHp=l=>20*Math.pow(1.135,l), mobDmg=l=>6*Math.pow(1.069,l), mobXp=l=>5*Math.pow(1.13,l), xpNeed=l=>Math.round(210*Math.pow(1.13,l)*(1+l*.02)), wDmg=l=>6*Math.pow(1.1,l);
 
 /* ================= PIERRES : gemmes, runes et combinaisons ================= */
-const CHASSE={arme:3,torse:3,casque:2,bouclier:2};
-function chasses(it){const m=CHASSE[it.slot];if(m&&it.ch===undefined){const q={normal:[.5,m],magique:[.3,2],rare:[.3,2],ensemble:[.45,m],unique:[.45,m]}[it.rar];it.ch=Math.random()<q[0]?ri(1,Math.min(m,q[1])):0;if(it.ch)it.g=[]}return it}
-const PIERRES={};
+/* châsses : jusqu'à 6 sur les armes (selon la famille), les armures et les boucliers, 4 sur les casques, 2 sur gants, ceinture et bottes, 1 sur les bijoux */
+const CHFAM={griffe:3,dague:3,jet:2,epee:4,masse:5,hache:6,lance:6,faux:6,arc:6,baton:6,diademe:3,masque:3,targe:4,crane:4,grimoire:4,ecu:5,pavois:6},CHSLOT={arme:3,casque:4,torse:6,bouclier:4,gants:2,ceinture:2,bottes:2,anneau:1,amulette:1};
+const chMax=it=>CHFAM[famille(it)]||CHSLOT[it.slot]||0;
+function chasses(it){const m=Math.min(chMax(it),it.l<10?2:it.l<22?3:it.l<36?4:it.l<46?5:6);if(m&&it.ch===undefined){const b=it.slot==='anneau'||it.slot==='amulette',p=b?.16:it.rar==='normal'?.55:.4;it.ch=Math.random()<p?1+Math.floor(Math.pow(Math.random(),it.rar==='normal'?1.15:1.6)*m):0;if(it.ch)it.g=[]}return it}
+const PIERRES={},RUNES=[];
 {const G=[['rubis','rubis','m','#e0342c',{feu:[7,14,24]},{vie:[5,10,16]},{rF:[10,18,30]}],['saphir','saphir','m','#3c6cf0',{ene:[2,5,9]},{mana:[4,8,14]},{rC:[10,18,30]}],['topaze','topaze','f','#f0b428',{fou:[7,14,24]},{mf:[6,12,22]},{rL:[10,18,30]}],['emeraude','émeraude','f','#2cc060',{crit:[2,4,7]},{dex:[2,5,9]},{rP:[10,18,30]}],['amethyste','améthyste','f','#a050e0',{ed:[8,15,26]},{esq:[1,3,5]},{defp:[12,25,45]}],['diamant','diamant','m','#e8f4ff',{ias:[4,8,14]},{ene:[3,6,10]},{rA:[4,7,12]}]];
  for(const[k,n,g,c,a,t,b]of G)for(let i=1;i<4;i++){const v=o=>Object.fromEntries(Object.entries(o).map(([q,l])=>[q,l[i-1]])),N=n[0].toUpperCase()+n.slice(1);PIERRES[k+i]={k:k+i,t:'gemme',q:i,fam:k,c,n:i===1?'Éclat d'+(/^[éa]/.test(n)?'’':'e ')+n:N+' '+(i===2?'taillé':'parfait')+(g==='f'?'e':''),lv:[1,12,26][i-1],arme:v(a),casque:v(t),corps:v(b)}}
- const R=[['vorn','Vorn',1,{ed:12},{vie:8},{defp:18}],['keth','Keth',3,{feu:14},{rF:14},{rF:16}],['isk','Isk',5,{gel:7},{mana:7},{rC:16}],['thar','Thar',8,{fou:16},{cast:7},{rL:16}],['nehl','Nehl',11,{crit:4},{dex:5},{esq:3}],['rum','Rûm',15,{ll:3},{reg:1},{reg:2}],['zael','Zael',20,{ias:12},{mf:18},{ms:5}],['ushar','Ushar',26,{ex:10},{ene:8},{thorn:9}],['myrr','Myrr',33,{ecl:8},{rA:7},{rA:9}],['oghm','Oghm',42,{sk:1},{sk:1},{sk:1}]];
- for(const[k,n,lv,a,t,b]of R)PIERRES[k]={k,t:'rune',n:'Rune '+n,c:'#ffb45a',lv,arme:a,casque:t,corps:b,nu:n}}
-const effet=(k,slot)=>{const p=PIERRES[k];return slot==='arme'?p.arme:slot==='casque'?p.casque:p.corps};
+ /* trente runes, de la plus humble à la plus rare : [clé, nom, niveau, arme, casque et bijoux, torse, bouclier, gants, ceinture et bottes] */
+ const R=[['vorn','Vorn',1,{ed:12},{vie:8},{defp:18}],['ald','Ald',2,{dex:4},{mana:6},{rP:12}],['keth','Keth',3,{feu:14},{rF:14},{rF:16}],['brek','Brek',4,{forc:3},{vit:3},{thorn:5}],['isk','Isk',5,{gel:7},{mana:7},{rC:16}],['dorn','Dorn',6,{crit:3},{rP:14},{vie:6}],['fey','Fey',7,{mana:6},{ene:4},{esq:2}],['thar','Thar',8,{fou:16},{cast:7},{rL:16}],['grim','Grim',9,{ed:17},{forc:4},{defp:26}],['hald','Hald',10,{ias:8},{dex:4},{vit:4}],
+  ['nehl','Nehl',11,{crit:4},{dex:5},{esq:3}],['jorr','Jorr',13,{vie:10},{vie:12},{vie:12}],['krah','Krah',14,{gel:9},{rC:22},{rC:22}],['rum','Rûm',15,{ll:3},{reg:1},{reg:2}],['lun','Lun',17,{mf:14},{mf:14},{mf:10}],['morn','Morn',18,{feu:22},{rF:22},{rF:22}],['zael','Zael',20,{ias:12},{mf:18},{ms:5}],['norr','Norr',22,{fou:24},{rL:22},{rL:22}],['prak','Prak',24,{pen:8},{crit:4},{thorn:12}],['ushar','Ushar',26,{ex:10},{ene:8},{thorn:9}],
+  ['quor','Quor',28,{ed:34},{vit:8},{defp:45}],['sif','Sif',30,{ll:4},{reg:3},{reg:4}],['myrr','Myrr',33,{ecl:8},{rA:7},{rA:9}],['tyr','Tyr',35,{crit:8},{crit:5},{esq:5}],['ulf','Ulf',37,{ias:18},{ms:5},{ms:7}],['vael','Vaël',39,{feu:36},{ene:12},{rA:10}],['oghm','Oghm',42,{sk:1},{sk:1},{sk:1}],['wyr','Wyr',44,{ecl:14},{rA:11},{rA:12}],['xan','Xan',47,{pen:16},{vie:25},{dr:4}],['yth','Yth',50,{ed:60},{ed:20},{dr:5}]];
+ for(const[k,n,lv,a,t,b]of R){PIERRES[k]={k,t:'rune',n:'Rune '+n,c:'#ffb45a',lv,arme:a,casque:t,corps:b,nu:n};RUNES.push(k)}}
+const effet=(k,slot)=>{const p=PIERRES[k];return slot==='arme'?p.arme:slot==='casque'||slot==='anneau'||slot==='amulette'?p.casque:p.corps};
 /* combinaisons secrètes : les bonnes runes, dans le bon ordre, dans un objet qui a exactement ce nombre de châsses */
 const MOTS=[
  {id:'braise',n:'Braise vive',s:['arme'],r:['keth','vorn'],st:{feu:35,ed:20,ex:10},i:'Une arme. Le feu d’abord, la force ensuite.'},
@@ -117,10 +122,48 @@ const MOTS=[
  {id:'roi',n:'Brasier du roi',s:['arme'],r:['keth','ushar','keth'],st:{feu:85,ex:25,sk:1,pen:18},i:'Une arme à trois châsses. La ruine couchée entre deux braises.'},
  {id:'hiver',n:'Serment d’hiver',s:['arme'],r:['isk','myrr','isk'],st:{gel:30,ecl:18,ed:75,pen:20},i:'Une arme à trois châsses. La tempête dort entre deux givres.'},
  {id:'muette',n:'Couronne muette',s:['casque'],r:['oghm','myrr'],st:{sk:2,rA:18,mana:20},i:'Un casque. La plus rare des runes, puis la tempête.'},
- {id:'coeur',n:'Cœur ancien',s:['torse'],r:['oghm','ushar','myrr'],st:{sk:2,rA:22,vie:45,ex:15},i:'Une armure à trois châsses. Les trois dernières runes, la plus rare en tête, la tempête en queue.'}];
+ {id:'coeur',n:'Cœur ancien',s:['torse'],r:['oghm','ushar','myrr'],st:{sk:2,rA:22,vie:45,ex:15},i:'Une armure à trois châsses. Les trois dernières runes, la plus rare en tête, la tempête en queue.'},
+ {id:'sangp',n:'Premier sang',s:['arme'],r:['ald','brek'],st:{ed:22,crit:4,ll:2}},
+ {id:'ronce',n:'Dent de ronce',s:['arme'],r:['brek','dorn'],st:{crit:6,sai:15,vit:3}},
+ {id:'glas',n:'Glas des morts',s:['arme'],r:['dorn','grim'],st:{vmo:45,etr:10,ed:15}},
+ {id:'aube',n:'Aube rouge',s:['arme'],r:['grim','hald','ald'],st:{ed:45,ias:12,dex:4}},
+ {id:'loups',n:'Griffe du loup',s:['arme'],r:['krah','hald','dorn'],st:{ias:20,sai:25,ed:35,vbe:30}},
+ {id:'vents4',n:'Quatre vents',s:['arme'],r:['thar','hald','isk','hald'],st:{ias:25,fou:40,gel:12,ms:8}},
+ {id:'cendre',n:'Cendre et sang',s:['arme'],r:['morn','rum','morn','grim'],st:{feu:70,ll:4,ex:20,ed:40}},
+ {id:'tempete',n:'Œil de tempête',s:['arme'],r:['norr','nehl','norr','thar'],st:{fou:85,ecl:18,cast:18,pen:12}},
+ {id:'faucheuse',n:'La Faucheuse',s:['arme'],r:['quor','nehl','zael','sif','grim'],st:{ed:110,ias:20,crit:8,ll:5}},
+ {id:'dernierh',n:'Dernier hiver',s:['arme'],r:['krah','isk','krah','myrr','quor'],st:{gel:35,ed:100,pen:20,rC:30}},
+ {id:'pieges',n:'Nuit des pièges',s:['arme'],r:['thar','norr','zael','norr','wyr'],st:{fou:110,pieges:1,cast:30,sk:1}},
+ {id:'souffle',n:'Souffle du brasier',s:['arme'],r:['morn','keth','vael','morn','ushar','keth'],st:{feu:150,ex:30,pen:25,sk:2}},
+ {id:'couronnes',n:'Trois Couronnes',s:['arme'],r:['wyr','oghm','yth','xan','oghm','wyr'],st:{sk:3,ed:160,ecl:20,ll:6,ias:25}},
+ {id:'clair',n:'Pensée claire',s:['casque'],r:['fey','ald'],st:{mana:14,ene:6,ek:2}},
+ {id:'regard',n:'Regard de givre',s:['casque'],r:['krah','nehl','fey'],st:{rC:30,crit:6,esq:4}},
+ {id:'chant',n:'Chant des morts',s:['casque'],r:['lun','jorr','lun'],st:{mf:50,vie:20,vmo:25}},
+ {id:'sage',n:'Tiare du sage',s:['casque'],r:['fey','hald','vael','fey'],st:{sk:1,ene:12,mana:20,cast:12}},
+ {id:'brisee',n:'Couronne brisée',s:['casque'],r:['oghm','tyr','wyr','yth'],st:{sk:3,rA:22,crit:10}},
+ {id:'vmaille',n:'Vieille maille',s:['torse'],r:['brek','grim'],st:{defp:70,vit:5,thorn:8}},
+ {id:'peau',n:'Peau de loup',s:['torse'],r:['hald','krah','jorr'],st:{vie:30,rC:30,ms:6}},
+ {id:'muraille',n:'Muraille',s:['torse'],r:['grim','quor','brek','dorn'],st:{defp:120,vie:35,dr:6}},
+ {id:'prisme',n:'Prisme',s:['torse'],r:['morn','norr','krah','dorn'],st:{rF:30,rL:30,rC:30,rP:30}},
+ {id:'manteau',n:'Manteau de cendres',s:['torse'],r:['vael','morn','ulf','jorr','ushar'],st:{feu:50,rF:35,esq:7,vie:50,ms:8}},
+ {id:'neant',n:'Pas du néant',s:['torse'],r:['zael','ulf','tyr','xan','ulf','yth'],st:{sk:2,ms:20,esq:10,rA:20,ed:40}},
+ {id:'sel',n:'Rempart de sel',s:['bouclier'],r:['dorn','jorr','dorn'],st:{rP:30,vie:25,rA:6}},
+ {id:'muet',n:'Gardien muet',s:['bouclier'],r:['quor','brek','tyr','sif'],st:{blo:10,dr:6,defp:80,reg:4}},
+ {id:'soleil',n:'Soleil levant',s:['bouclier'],r:['vael','rum','morn','wyr','zael'],st:{rA:25,rF:30,reg:6,vie:40}},
+ {id:'rempartd',n:'Dernier rempart',s:['bouclier'],r:['xan','quor','oghm','sif','wyr','yth'],st:{sk:2,rA:30,dr:10,defp:150,vie:60}},
+ {id:'voleuse',n:'Mains de voleuse',s:['gants'],r:['lun','ald'],st:{mf:25,gf:50,dex:3}},
+ {id:'poigne',n:'Poigne ferme',s:['gants'],r:['hald','grim'],st:{ias:15,ed:15}},
+ {id:'doigts',n:'Doigts de foudre',s:['gants'],r:['thar','hald'],st:{cast:15,fou:20,mana:5}},
+ {id:'serres',n:'Serres du maître',s:['gants'],r:['tyr','ulf'],st:{crit:8,ias:18,ll:2}},
+ {id:'sangle',n:'Sangle du troll',s:['ceinture'],r:['jorr','rum'],st:{vie:22,reg:3}},
+ {id:'fer',n:'Ceinturon de fer',s:['ceinture'],r:['brek','quor'],st:{defp:60,dr:4,vit:5}},
+ {id:'noeud',n:'Nœud du sage',s:['ceinture'],r:['fey','sif'],st:{mana:18,reg:3,ene:8}},
+ {id:'legers',n:'Pas légers',s:['bottes'],r:['hald','fey'],st:{ms:12,esq:3}},
+ {id:'foulee',n:'Foulée de braise',s:['bottes'],r:['keth','hald'],st:{ms:10,rF:20,feu:12}},
+ {id:'nord',n:'Vent du nord',s:['bottes'],r:['ulf','krah'],st:{ms:16,rC:30,esq:5}}];
 const motDe=it=>it&&it.ch&&it.g&&it.g.length===it.ch?MOTS.find(m=>m.s.includes(it.slot)&&m.r.length===it.ch&&m.r.every((k,i)=>it.g[i]===k)):null;
 /* pierre au hasard selon le niveau ; b = chance de rune */
-const tirePierre=(l,b=.3)=>{if(Math.random()<b){const c=Object.values(PIERRES).filter(p=>p.t==='rune'&&p.lv<=l+1);let w=c.map((p,i)=>Math.pow(.66,i)),x=Math.random()*w.reduce((a,q)=>a+q,0);for(let i=0;i<c.length;i++){x-=w[i];if(x<=0)return c[i].k}return c[0].k}const q=l>=30&&Math.random()<.2?3:l>=12&&Math.random()<.4?2:1;return pick(['rubis','saphir','topaze','emeraude','amethyste','diamant'])+q};
+const tirePierre=(l,b=.3)=>{if(Math.random()<b){const c=Object.values(PIERRES).filter(p=>p.t==='rune'&&p.lv<=l+1);let w=c.map((p,i)=>Math.pow(.86,i)),x=Math.random()*w.reduce((a,q)=>a+q,0);for(let i=0;i<c.length;i++){x-=w[i];if(x<=0)return c[i].k}return c[0].k}const q=l>=30&&Math.random()<.2?3:l>=12&&Math.random()<.4?2:1;return pick(['rubis','saphir','topaze','emeraude','amethyste','diamant'])+q};
 /* ================= CHARMES ================= */
 const CHST={vie:[4,9],mana:[3,7],rF:[4,9],rL:[4,9],rC:[4,9],rP:[4,9],rA:[2,4],mf:[4,9],ms:[2,4],crit:[1,2],ed:[4,9],feu:[4,10],fou:[4,10],gf:[10,25],dex:[1,3],esq:[1,2]};
 const CHN=['Dent de loup','Osselet gravé','Griffe séchée','Clou de cercueil','Plume de corbeau','Médaille usée','Mèche nouée','Écaille ternie'];
@@ -180,5 +223,5 @@ const PRIME={pierre:'une rune ou une gemme rare',charme:'un charme puissant',obj
 /* ================= TITRES ================= */
 const TITRES=[
  ['veilleuse','la Veilleuse','Vaincs Azgaroth en Normal',c=>c.prog>=5],['rois','la Tueuse de rois','Vaincs Azgaroth en Cauchemar',c=>c.prog>=10],['indomptee','l’Indomptée','Vaincs Azgaroth en Enfer',c=>c.prog>=15],['reine',', Reine de Valmorne','Abats les Trois Couronnes',c=>c.uber>0],['immortelle','l’Immortelle','Finis l’Enfer en Extrême, avec une seule vie',c=>c.hc&&c.prog>=15],
- ['liberatrice','la Libératrice','Accomplis les dix quêtes du Normal',c=>ORDREQ.every(z=>c.q['0_'+z]?.e>=2)],['runiste','la Runiste','Réveille les treize combinaisons de runes',()=>G.S.mots.length>=MOTS.length],['intouchable','l’Intouchable','Vaincs un boss sans subir un seul coup',c=>c.st.intact],['traqueuse','la Traqueuse','Abats dix Fléaux',c=>c.st.fleau>=10],['main','Main des Veilleurs','Remplis vingt-cinq contrats',c=>c.st.contrat>=25],['cartographe','la Cartographe','Remplis cinq carnets d’exploration',c=>c.carnet&&[6,0,9,1,7,2,10,3,8,4].filter(z=>{const C=c.carnet[z];return C&&G.carnetDe(z).every(q=>C[q[0]])}).length>=5],['secrets','aux Mille Secrets','Réunis toutes les pages d’histoire',()=>G.S.hist&&G.S.hist.length>=HIST.length],['faucheuse','la Faucheuse','Abats cinq mille ennemis',c=>c.kills>=5000],['eclipse','Fille de l’éclipse','Survis à dix éclipses',c=>c.st.eclipse>=10]];
+ ['liberatrice','la Libératrice','Accomplis les dix quêtes du Normal',c=>ORDREQ.every(z=>c.q['0_'+z]?.e>=2)],['runiste','la Runiste','Réveille treize mots runiques différents',()=>G.S.mots.length>=13],['intouchable','l’Intouchable','Vaincs un boss sans subir un seul coup',c=>c.st.intact],['traqueuse','la Traqueuse','Abats dix Fléaux',c=>c.st.fleau>=10],['main','Main des Veilleurs','Remplis vingt-cinq contrats',c=>c.st.contrat>=25],['cartographe','la Cartographe','Remplis cinq carnets d’exploration',c=>c.carnet&&[6,0,9,1,7,2,10,3,8,4].filter(z=>{const C=c.carnet[z];return C&&G.carnetDe(z).every(q=>C[q[0]])}).length>=5],['secrets','aux Mille Secrets','Réunis toutes les pages d’histoire',()=>G.S.hist&&G.S.hist.length>=HIST.length],['faucheuse','la Faucheuse','Abats cinq mille ennemis',c=>c.kills>=5000],['eclipse','Fille de l’éclipse','Survis à dix éclipses',c=>c.st.eclipse>=10]];
 const titre=c=>{const t=TITRES.find(t=>t[0]===c.tp);return t?(t[1][0]===','?t[1]:' '+t[1]):''};

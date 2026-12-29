@@ -35,7 +35,7 @@ G.fou=o=>{const L=G.L,h=G.h,F=FOU[o.t];if(o.done)return;
  if(F.terre)W.tache&&W.decal(o.x,o.z+.8,1.6,0x2a2014);
  const J={x:o.x,z:o.z};G.jet=J;let vide=1;const P=p=>p&&Math.random()<p;
  if(P(F.or)){G.drop(L,...G.cote(o),{or:G.tasOr(o.t==='sarco'?2:1)});vide=0}if(P(F.pot)){G.drop(L,...G.cote(o),{pot:Math.random()<.62?'pv':'pe'});vide=0}if(P(F.par)){G.drop(L,...G.cote(o),{pot:'par'});vide=0}
- if(P(F.it)){G.drop(L,...G.cote(o),{it:makeItem(L.l,G.rar(F.rar||1),F.arme?'arme':undefined)});vide=0}if(P(F.pi)){G.drop(L,...G.cote(o),{pi:tirePierre(L.l,.35)});vide=0}G.jet=null;
+ if(P(F.it)){G.drop(L,...G.cote(o),{it:makeItem(L.l,G.rar(F.rar||1),F.arme?'arme':undefined)});vide=0}if(P(F.pi)){G.drop(L,...G.cote(o),{pi:tirePierre(L.l,.5)});vide=0}G.jet=null;
  if(P(F.page)&&G.page())vide=0;if(P(F.carte)&&G.carte())vide=0;
  if(o.t==='table'&&!P(.5)){G.heal(G.d.hp*.12);UI.log('Il restait du pain. Un peu de vie en retour.','#c8f0a0')}
  if(P(F.mort)){const p=G.cote(o,1.3),m=G.spawn(o.t==='sarco'&&L.th==='sable'?'momie':pick(['os','os','goule']),L,p[0],p[1],{hp:1.4,xp:1.5});m.st=1;m.sur={t:0,m:'sol'};UI.log(pick(['Le mort n’était pas tout à fait mort.','Quelque chose agrippe ton poignet.','Les os se remettent en place, un par un.']),'#ffb0a0');sfx('os')}
