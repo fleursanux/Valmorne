@@ -14,6 +14,19 @@ def D2():
         while x<1.0:
             w=rs.uniform(.13,.24);P.append((box((x+w,.11+r*.19,rs.uniform(-.03,.03)),(w-.012,.092,.2-r*.018),.045,rot(rs.uniform(-.06,.06),rs.uniform(-.12,.12),rs.uniform(-.05,.05))),0));x+=2*w
     F.lay(st,P,.0,disp=crk(.012,9));F.lay(0x4c5a30,[(ell((-.5,.76,0),(.3,.05,.17)),0),(ell((.45,.75,.02),(.2,.05,.15)),0),(ell((.1,.03,.2),(.6,.07,.12)),0)],.05,disp=lambda p:.018*nz(p,34));D['murette']=(F,(-1.2,-.02,-.36),(1.2,.9,.4),.024,2400)
+    # barrières continues (2,4 m, peu de facettes : posées par centaines)
+    for nom,sd in(('bmur',3),('bmurb',8)):
+        r2=np.random.RandomState(sd);F=Fig();P=[]
+        for r in range(4 if sd==3 else 3):
+            x=-1.24+(r%2)*.14
+            while x<1.16:
+                w=r2.uniform(.15,.27);P.append((box((x+w,.13+r*.22,r2.uniform(-.03,.03)),(w-.008,.115,.21-r*.02),.05,rot(r2.uniform(-.06,.06),r2.uniform(-.1,.1),r2.uniform(-.05,.05))),0));x+=2*w
+        F.lay(st,P,.03,disp=crk(.012,9));D[nom]=(F,(-1.4,-.02,-.34),(1.4,1.05,.34),.03,460)
+    F=Fig();F.lay(0x36441f,[(ell((x,.42+.05*(i%2),.04*((i%3)-1)),(.42,.46,.34)),0) for i,x in enumerate((-.95,-.48,0,.48,.95))],.1,disp=lambda p:.07*wz(p,9)+.03*wz(p,21),pat=lambda p,c:c*(.5+.85*np.clip(p[:,1]/.85,0,1))[:,None]);D['bhaie']=(F,(-1.5,-.02,-.55),(1.5,1.1,.55),.04,560)
+    F=Fig();r2=np.random.RandomState(5);F.lay(0x4a3522,[(cap((x+r2.uniform(-.02,.02),-.05,0),(x+r2.uniform(-.05,.05),r2.uniform(1.0,1.3),r2.uniform(-.04,.04)),.105,.085),0) for x in np.linspace(-1.12,1.12,11)],.0,pat=lambda p,c:bois(p,c)*(1-.55*np.clip((p[:,1]-.6)/.5+.4*nz(p,5),0,1))[:,None]);F.lay(0x3a2a1c,[(cap((-1.22,.42,.11),(1.22,.5,.11),.045),0),(cap((-1.22,.86,.11),(1.22,.8,.11),.045),0)],0,pat=bois);D['bpal']=(F,(-1.32,-.02,-.2),(1.32,1.45,.24),.027,620)
+    r3=np.random.RandomState(12);B=[box((x,.18+h*.3,r3.uniform(-.14,.14)),(w,h,.3+r3.uniform(-.06,.1)),.07,rot(r3.uniform(-.3,.3),r3.uniform(-.6,.6),r3.uniform(-.35,.35))) for x,h,w in((-1.12,.3,.32),(-.72,.62,.3),(-.3,.36,.36),(.18,.72,.3),(.5,.44,.26),(.86,.28,.34),(1.16,.5,.26))]
+    g2=lambda p:np.min([b(p) for b in B],0)+.07*nz(p,3.3)
+    F=Fig();F.lay(0x666d7a,[(g2,0)],0,disp=lambda p:.028*wz(p,7)+np.where(np.abs(nz(p,2.9))<.03,.02,0));F.lay(0xd6e0ee,[(lambda p:np.maximum(g2(p-A([0,.055,0])),.12-.5*wz(p,2.6)-(p[:,1]-.45)),0),(lambda p:np.maximum(ell((0,-.02,0),(1.45,.13,.6))(p)+.05*nz(p,5),-p[:,1]),0)],.04);D['broc']=(F,(-1.6,-.02,-.72),(1.6,1.3,.72),.036,640)
     # rocher
     F=Fig();F.lay(st,[(ell((0,.35,0),(.8,.62,.65)),0),(ell((.55,.2,.35),(.45,.4,.4)),0),(ell((-.5,.15,.4),(.4,.32,.35)),0),(box((-.1,.6,-.1),(.4,.35,.35),.1,rot(.4,.5,.3)),0)],.12,disp=lambda p:.05*nz(p,3.4)+.018*nz(p,11)+np.where(np.abs(nz(p,2.6))<.03,.03,0));D['rocher']=(F,(-1,-.02,-.8),(1.15,1.25,.95),.032,2200)
     # buisson

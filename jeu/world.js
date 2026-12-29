@@ -64,7 +64,7 @@ W.model=k=>{if(geoCache['m'+k])return geoCache['m'+k];const m=MODELS[k],r=atob(m
 /* matière sculptée : métal, lueur et teinture lus sur chaque sommet */
 const texT={};const texOf=(k,q)=>{const f=k+q;if(texT[f])return texT[f];const t=texT[f]=new THREE.TextureLoader().load(TEXTURES[k][q]);if(q==='c')t.encoding=THREE.sRGBEncoding;t.anisotropy=UL?16:4;return t};
 /* décors sculptés : la pierre prend la couleur de la zone */
-const PIERRE={murette:1,rocher:1,menhir:1,pilier:1,pilierk:1,tombe:1,couvercle:1,stalag:1,arche:1},dmats={};
+const PIERRE={bmur:1,bmurb:1,murette:1,rocher:1,menhir:1,pilier:1,pilierk:1,tombe:1,couvercle:1,stalag:1,arche:1},dmats={};
 W.dmat=(k,c)=>{const q=PIERRE[k]?c:-1;if(dmats[q])return dmats[q];const m=skinMat();m.skinning=false;if(q>=0)m.color.set(c).convertSRGBToLinear().multiplyScalar(2.1);return dmats[q]=m};
 W.preload=()=>{for(const k in MODELS){const t=MODELS[k].tx;if(t){texOf(t,'c');texOf(t,'n')}}};
 const skinMat=tx=>{const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0,skinning:true});if(tx){m.map=texOf(tx,'c');m.normalMap=texOf(tx,'n');m.normalScale.set(.8,.8);m.color.setScalar({heros:1.75,roi:1.2,azgaroth:.85,garde:1.4}[tx]||1.4)}m.userData.lave={value:tx==='azgaroth'?1:0};m.userData.dye={value:new THREE.Vector4(1,1,1,0)};m.onBeforeCompile=s=>{s.uniforms.uDye=m.userData.dye;s.uniforms.uLave=m.userData.lave;
