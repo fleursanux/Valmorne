@@ -21,9 +21,9 @@
 /* version ordinateur ou téléphone : seule la qualité change, le jeu est le même */
 const TEL=matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches;
 const HD=!TEL&&(()=>{try{const o=JSON.parse(localStorage['valmorne-1']).o;return !o.pc||o.q===3}catch(e){return true}})();
-const VERS={},FICH=(HD?['modeles_hd.js','m_decors_hd.js','m_heros_hd.js','m_roi_hd.js','m_azgaroth_hd.js','m_garde_hd.js']:['modeles.js','m_decors.js','m_heros.js','m_roi.js','m_azgaroth.js','m_garde.js']).concat('data.js','son.js','world.js','game.js','maj.js','ui.js');
-{const c=document.getElementById('charge'),poids=HD?[23,30,39,48,57,66]:[20,27,35,44,53,62];
-self.PAS=i=>{c.textContent='Valmorne s’éveille… '+(i<6?poids[i]:90)+' %'};
-document.write(FICH.map((f,i)=>'<script src="'+f+(VERS[f]?'?v='+VERS[f]:'')+'"><\/script>'+(i<6?'<script>PAS('+i+')<\/script>':'')).join(''))}
+const VERS={},FICH=(HD?['modeles_hd.js','m_decors_hd.js','m_heros_hd.js','m_roi_hd.js','m_azgaroth_hd.js','m_garde_hd.js','m_plus_hd.js']:['modeles.js','m_decors.js','m_heros.js','m_roi.js','m_azgaroth.js','m_garde.js','m_plus.js']).concat('data.js','son.js','world.js','dehors.js','game.js','quetes.js','maj.js','panneaux.js','ui.js');
+{const c=document.getElementById('charge'),poids=HD?[21,28,36,45,53,61,76]:[18,25,32,40,48,56,72];
+self.PAS=i=>{c.textContent='Valmorne s’éveille… '+(i<7?poids[i]:90)+' %'};
+document.write(FICH.map((f,i)=>'<script src="'+f+(VERS[f]?'?v='+VERS[f]:'')+'"><\/script>'+(i<7?'<script>PAS('+i+')<\/script>':'')).join(''))}
 </script>
 </body></html>
