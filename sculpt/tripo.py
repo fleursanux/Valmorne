@@ -7,7 +7,9 @@ bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filep
 o=[o for o in bpy.data.objects if o.type=='MESH'][0];bpy.context.view_layer.objects.active=o;o.select_set(True)
 S=.9/hip
 import bmesh
-bm=bmesh.new();bm.from_mesh(o.data);bm.transform(o.matrix_world);bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-5);bm.to_mesh(o.data);bm.free();o.matrix_world.identity()
+bm=bmesh.new();bm.from_mesh(o.data);bm.transform(o.matrix_world)
+if os.environ.get('TOURNE'):from mathutils import Matrix;bm.transform(Matrix.Rotation(-1.5707963,4,'Z'))
+bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-5);bm.to_mesh(o.data);bm.free();o.matrix_world.identity()
 m=o.modifiers.new('d','DECIMATE');m.ratio=min(1,faces/len(o.data.polygons));e=o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh();e.calc_loop_triangles()
 P=np.array([v.co for v in e.vertices])[:,[0,2,1]]*[S,S,-S];P[:,1]-=P[:,1].min();N0=np.array([v.normal for v in e.vertices])[:,[0,2,1]]*[1,1,-1]
 uvl=e.uv_layers.active.data;T=np.array([t.loops for t in e.loop_triangles]);vi=np.array([l.vertex_index for l in e.loops]);UV=np.array([u.uv for u in uvl])
@@ -18,9 +20,9 @@ for a in range(len(T)):
         if k not in key:key[k]=len(V);V.append((vi[l],l))
         F[a,b]=key[k]
 V=np.array(V);pos=P[V[:,0]];nor=N0[V[:,0]];uv=UV[V[:,1]];H=pos[:,1].max()
-def img(sfx):
-    i=[i for i in bpy.data.images if sfx in i.name][0];w,h=i.size;a=np.empty(w*h*4,np.float32);i.pixels.foreach_get(a);return i,a.reshape(h,w,4)
-ib,B=img('basecolor');ir,R=img('_rm');inn,_=img('normal')
+def img(*sfx):
+    i=[i for i in bpy.data.images if any(q in i.name for q in sfx)][0];w,h=i.size;a=np.empty(w*h*4,np.float32);i.pixels.foreach_get(a);return i,a.reshape(h,w,4)
+ib,B=img('basecolor','Color_');ir,R=img('_rm','ORM_');inn,_=img('normal','NormalGL')
 def tap(a,u):h,w=a.shape[:2];return a[(u[:,1]%1*(h-1)).astype(int),(u[:,0]%1*(w-1)).astype(int)]
 c=tap(B,uv);rm=tap(R,uv)
 # repères du squelette (mètres)
@@ -44,7 +46,7 @@ for y0 in np.arange(0,.42*H,.03): # frontière entre les deux jambes : le plus g
 side=s(.5+(pos[:,0]-cx)/wd);kn=s(.5-(pos[:,1]-ky)/.10)
 w[low]=0;w[low,0]=(1-t)[low];w[low,8]=(t*side*(1-kn))[low];w[low,9]=(t*side*kn)[low];w[low,6]=(t*(1-side)*(1-kn))[low];w[low,7]=(t*(1-side)*kn)[low]
 o2=np.argsort(-w,1)[:,:2];w2=np.take_along_axis(w,o2,1);w2/=w2.sum(1,keepdims=True)
-hs=np.max(c[:,:3],1)-np.min(c[:,:3],1);dye=((c[:,0]>.35)&(c[:,1]<.45*c[:,0])&(c[:,2]<.5*c[:,0])).astype(float)
+hs=np.max(c[:,:3],1)-np.min(c[:,:3],1);dye=((c[:,0]>(.2 if os.environ.get('TOURNE') else .35))&(c[:,1]<(.28 if os.environ.get('TOURNE') else .45)*c[:,0])&(c[:,2]<.5*c[:,0])).astype(float)
 ao=np.ones((len(pos),3))
 if len(sys.argv)<=10:
     sg=(w[:,6]+w[:,7]>w[:,8]+w[:,9]);lowv=pos[:,1]<.36*H;bad=(sg[F].any(1)&~sg[F].all(1))&lowv[F].all(1);print('triangles entre les bottes :',bad.sum());F=F[~bad]

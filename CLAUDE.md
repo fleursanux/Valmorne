@@ -13,3 +13,4 @@
 - Actes et villes : `jeu/villes.js`, bâtiments dans `jeu/m_villes.js` (`sculpt/villes.py`).
 - Une copie du jeu existe en artefact claude.ai : https://claude.ai/artifact/KB3EkULQjfYKqJvcUnwfYb. La mettre à jour avec les mêmes fichiers.
 - Rendu réaliste : `jeu/rendu.js` (W.matiere, éclairage par image, flaques et reflets, lumière dans l'air, feuillages), `jeu/chocs.js` (débris physiques, sons de pas et d'ambiance), textures `jeu/m_matieres.js` et `m_matieres_hd.js` (`sculpt/matieres.py sortie taille qualité` : 512 74 et 1024 80). Humidité de chaque lieu : tableau MOUILLE. Reflets et ombres de lune dans l'air : qualité maximale seulement.
+- Personnages Higgsfield : 4 vues en T (face, gauche, dos, droite : Seedream) puis `tripo_h3_1_multiview_to_3d` ; montage `TOURNE=1 [HD=_hd] python3 tripo.py nom fichier.glb faces .51 .28 .098 .24 .375 .845`. Héroïne refaite ainsi (couleur 1.02 dans skinMat).
