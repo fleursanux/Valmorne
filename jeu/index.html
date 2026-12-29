@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Valmorne</title>
+<meta name="claude:search" content="Valmorne est un jeu d’action-RPG sombre en 3D isométrique (hack and slash) en français. On dirige une assassine poseuse de pièges dans des cryptes, grottes et forges générées au hasard, on ramasse du butin et on affronte cinq boss puis le Trône des Trois Couronnes. Décor gothique, feu et foudre, jouable à la souris, au clavier ou au doigt.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#050506"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya:wght@400;600&family=Grenze+Gotisch:wght@500;700&display=swap"><link rel="stylesheet" href="style.css"></head>
+<body>
+<canvas id="vue"></canvas><canvas id="calque"></canvas>
+<div id="cible" hidden><b></b><i><s></s></i><small></small></div>
+<div id="lieu"></div><div id="annonce"><h2></h2><p></p></div><div id="journal" aria-live="polite"></div>
+<div id="hud" hidden>
+ <div class="orbe vie"><canvas width="220" height="220"></canvas><span></span></div>
+ <div id="barre"><div id="xp"><i></i><span></span></div><div id="slots"></div></div>
+ <div class="orbe ess"><canvas width="220" height="220"></canvas><span></span></div>
+ <nav id="menu"></nav>
+</div>
+<div id="manche" hidden><i></i></div>
+<div id="gauche" class="pan" hidden></div><div id="droite" class="pan" hidden></div><div id="bulle" hidden></div><div id="jeter" hidden>Lâche ici pour jeter au sol</div><img id="tenu" alt="" hidden>
+<main id="titre"><p id="charge">Valmorne s’éveille…</p></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* version ordinateur ou téléphone : seule la qualité change, le jeu est le même */
+const TEL=matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches;
+const HD=!TEL&&(()=>{try{const o=JSON.parse(localStorage['valmorne-1']).o;return !o.pc||o.q===3}catch(e){return true}})();
+const VERS={},FICH=(HD?['modeles_hd.js','m_decors_hd.js','m_heros_hd.js','m_roi_hd.js','m_azgaroth_hd.js','m_garde_hd.js']:['modeles.js','m_decors.js','m_heros.js','m_roi.js','m_azgaroth.js','m_garde.js']).concat('data.js','son.js','world.js','game.js','maj.js','ui.js');
+{const c=document.getElementById('charge'),poids=HD?[23,30,39,48,57,66]:[20,27,35,44,53,62];
+self.PAS=i=>{c.textContent='Valmorne s’éveille… '+(i<6?poids[i]:90)+' %'};
+document.write(FICH.map((f,i)=>'<script src="'+f+(VERS[f]?'?v='+VERS[f]:'')+'"><\/script>'+(i<6?'<script>PAS('+i+')<\/script>':'')).join(''))}
+</script>
+</body></html>

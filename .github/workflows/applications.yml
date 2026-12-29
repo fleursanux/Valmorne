@@ -1,0 +1,32 @@
+# Fabrique les applications Mac et Windows. Inutile pour une mise à jour du jeu : elles chargent toujours la dernière version en ligne.
+name: Applications Mac et Windows
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/applications.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - run: gh release view applications || gh release create applications --title "Applications Valmorne" --notes "Applications Mac et Windows. Le jeu s’y met à jour tout seul."
+  app:
+    needs: prepare
+    strategy:
+      matrix:
+        include:
+          - { os: macos-latest, cible: mac, fichier: Valmorne-Mac.dmg }
+          - { os: windows-latest, cible: win, fichier: Valmorne-Windows.exe }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { working-directory: app, shell: bash } }
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm install --no-audit --no-fund
+      - run: npm run ${{ matrix.cible }}
+      - run: gh release upload applications "sortie/${{ matrix.fichier }}" --clobber

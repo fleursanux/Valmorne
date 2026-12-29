@@ -1,0 +1,5 @@
+node_modules/
+sortie/
+dist/
+*.glb
+__pycache__/

@@ -1,0 +1,20 @@
+{
+  "name": "valmorne",
+  "productName": "Valmorne",
+  "version": "1.0.0",
+  "description": "Valmorne, action-RPG sombre en 3D",
+  "author": "Antoine",
+  "main": "main.js",
+  "private": true,
+  "scripts": { "start": "electron .", "mac": "electron-builder --mac --publish never", "win": "electron-builder --win --publish never" },
+  "devDependencies": { "electron": "45.8.2", "electron-builder": "26.18.0" },
+  "build": {
+    "appId": "ch.antoine.valmorne",
+    "files": ["main.js", "attente.html"],
+    "directories": { "buildResources": "build", "output": "sortie" },
+    "mac": { "category": "public.app-category.role-playing-games", "target": [{ "target": "dmg", "arch": ["universal"] }], "artifactName": "Valmorne-Mac.dmg", "identity": "-", "hardenedRuntime": false },
+    "dmg": { "title": "Valmorne", "contents": [{ "x": 150, "y": 190 }, { "x": 390, "y": 190, "type": "link", "path": "/Applications" }] },
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "artifactName": "Valmorne-Windows.exe" },
+    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": "always", "shortcutName": "Valmorne", "language": "1036" }
+  }
+}
