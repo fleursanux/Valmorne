@@ -5,15 +5,24 @@ G.serti=it=>{const s={};if(it.g)for(const k of it.g){const e=effet(k,it.slot);fo
 G.pose=(it,k)=>{const c=G.c;if(!it.ch||it.g.length>=it.ch||!c.pi[k])return;c.pi[k]--;it.g.push(k);const m=motDe(it);sfx(m?'niveau':'equip');if(m){const neuf=!G.S.mots.includes(m.id);if(neuf)G.S.mots.push(m.id);UI.banner(m.n,neuf?'Combinaison découverte':'Combinaison réveillée');UI.log(it.name+' : '+m.n+'.','#ffb45a');if(G.h){W.burst(G.h.x,1.2,G.h.z,'or',60,5,.6);G.ring(G.h.x,G.h.z,3,'or',.8)}}G.calc();G.save()};
 G.prixPercer=it=>G.px(60+it.l*it.l*2*(it.ch||0)+it.l*30*((it.ch||0)+1));
 G.percer=it=>{const c=G.c,p=G.prixPercer(it);if(c.or<p||(it.ch||0)>=CHASSE[it.slot])return;c.or-=p;it.ch=(it.ch||0)+1;it.g=it.g||[];sfx('equip');G.calc();G.save()};
+/* reboucher une châsse vide : pour les combinaisons qui en demandent moins */
+G.boucher=it=>{if(!(it.ch>0)||it.g.length>=it.ch)return;it.ch--;sfx('equip');G.calc();G.save()};
+/* poser une combinaison d'un coup, dans le bon ordre */
+G.motOk=(it,m)=>{if(!m.s.includes(it.slot)||it.ch!==m.r.length||it.g&&it.g.length)return 0;const n={};for(const k of m.r)n[k]=(n[k]||0)+1;return Object.keys(n).every(k=>(G.c.pi[k]||0)>=n[k])};
+G.poseMot=(it,id)=>{const m=MOTS.find(m=>m.id===id);if(m&&G.motOk(it,m))for(const k of m.r)G.pose(it,k)};
 G.prixSortir=it=>G.px(20+it.l*12);
 G.dessertir=it=>{const c=G.c,p=G.prixSortir(it);if(c.or<p||!it.g?.length)return;c.or-=p;for(const k of it.g)c.pi[k]=(c.pi[k]||0)+1;it.g=[];sfx('clic');G.calc();G.save()};
 G.fondre=k=>{const p=PIERRES[k],c=G.c;if(p.q>2||(c.pi[k]||0)<3)return;c.pi[k]-=3;const n=p.fam+(p.q+1);c.pi[n]=(c.pi[n]||0)+1;sfx('rare');UI.log('Brann te rend : '+PIERRES[n].n,PIERRES[n].c);G.save()};
+const RESERVE=15,chTxt=h=>Object.entries(h.st).map(([k,v])=>statTxt(k,v)).join(', ');
+/* la bourse occupe une case du sac */
+G.poseBourse=c=>{const B={w:1,h:1,gx:9,gy:4},l=c.inv,cov=(x,y)=>l.find(i=>x>=i.gx&&x<i.gx+i.w&&y>=i.gy&&y<i.gy+i.h);for(let y=4;y>=0;y--)for(let x=9;x>=0;x--)if(!cov(x,y)){B.gx=x;B.gy=y;c.bo=B;return}const o=l.filter(i=>i.w*i.h===1)[0]||cov(9,4);if(G.put(o,G.S.stash,10,8)){l.splice(l.indexOf(o),1);o.w*o.h===1||0;for(let y=4;y>=0;y--)for(let x=9;x>=0;x--)if(!cov(x,y)){B.gx=x;B.gy=y;c.bo=B;return}}c.bo=B};
+G.addCh=h=>{const c=G.c;if(c.ch.length<POCHE(c)){c.ch.push(h);G.calc();return 1}if(c.rv.length<RESERVE){c.rv.push(h);return 2}return 0};
 G.prend=(d,auto)=>{const c=G.c,L=G.L;if(d.pi){const p=PIERRES[d.pi];c.pi[d.pi]=(c.pi[d.pi]||0)+1;UI.log('Dans ta bourse : '+p.n,p.c);if(!c.vuP){c.vuP=1;UI.log('Pose les pierres dans un objet à châsses : ouvre ta bourse (B).')}}
- else{if(c.ch.length>=POCHE(c)){if(!(d.dit>G.t)){d.dit=G.t+8;UI.log('Ta poche à charmes est pleine. Ouvre ta bourse (B) pour faire de la place.','#ff8a70')}return false}c.ch.push(d.ch);UI.log('Charme : '+d.ch.n,'#c8a0ff');G.calc()}sfx('objet');L.drops.splice(L.drops.indexOf(d),1);UI.refresh();return true};
+ else{const r=G.addCh(d.ch);if(!r){if(!(d.dit>G.t)){d.dit=G.t+8;UI.log('Ta bourse à charmes est pleine : vends-en ou jettes-en un (touche B).','#ff8a70')}return false}UI.log((r===1?'Charme actif : ':'Charme en réserve : ')+d.ch.n+' ('+chTxt(d.ch)+')','#c8a0ff')}sfx('objet');L.drops.splice(L.drops.indexOf(d),1);UI.refresh();return true};
 G.arc=m=>{const L=G.L,c=[];for(const q of L.mobs)if(q!==m&&!q.dead&&!q.hid&&Math.hypot(q.x-m.x,q.z-m.z)<6)c.push(q);let x=m.x,z=m.z;for(const q of[m,...c.slice(0,3)]){W.bolt(x,q===m?4:1,z,q.x,1,q.z,.03);x=q.x;z=q.z;G.hurt(q,G.dmg('griffe')*.7*(1+G.d.s.fou/100),'foudre',{dot:1});W.burst(q.x,1,q.z,'foudre',5,3,.3)}W.light(m.x,2,m.z,lcol('foudre'),4,9);sfx('eclair')};
 /* ---- Confort ---- */
 G.px=v=>Math.round(v*(G.c&&G.c.rab?.8:1));
-G.trier=(l,w,h)=>{const o=l.map(i=>[i,i.gx,i.gy]),q=[...l].sort((a,b)=>b.w*b.h-a.w*a.h||SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot)||b.l-a.l),n=[];for(const i of q)if(!G.put(i,n,w,h)){for(const[a,x,y]of o){a.gx=x;a.gy=y}return UI.log('Le rangement ne libère pas de place.')}l.length=0;l.push(...n);sfx('clic');G.save()};
+G.trier=(l,w,h)=>{const o=l.map(i=>[i,i.gx,i.gy]),q=[...l].sort((a,b)=>b.w*b.h-a.w*a.h||SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot)||b.l-a.l),n=[],B=l===G.c.inv&&G.c.bo,b0=B&&{...B};if(B){n.bo=1;B.gx=9;B.gy=4}for(const i of q)if(!G.put(i,n,w,h)){for(const[a,x,y]of o){a.gx=x;a.gy=y}if(B)Object.assign(B,b0);return UI.log('Le rangement ne libère pas de place.')}l.length=0;l.push(...n);sfx('clic');G.save()};
 G.prixRespec=()=>G.c.libre?0:G.px(80+G.c.lv*G.c.lv*5);
 G.respec=()=>{const c=G.c,p=G.prixRespec();if(c.or<p||G.L!==G.camp)return;c.or-=p;if(c.libre)c.libre--;let n=0;for(const[k,b]of[['forc',10],['dex',15],['vit',12],['ene',10]]){n+=c.a[k]-b;c.a[k]=b}c.pts+=n;let s=0;for(const k in c.sk)s+=c.sk[k];c.sp+=s-2;c.sk={griffe:1,feu:1};if(c.rmb!=='feu')c.rmb='feu';G.calc();G.h.hp=G.d.hp;G.h.mp=G.d.mp;UI.slots();sfx('niveau');UI.log('Tes points te sont rendus : place-les comme tu veux.');G.save()};
 /* ---- Quêtes : 1 en cours, 2 accomplie, 3 récompensée ---- */
@@ -25,16 +34,16 @@ const PNJ={odile:{n:'Odile',f:'odile'},brann:{n:'Brann',f:'brann'},aldric:{n:'Al
 G.sauve=k=>G.qListe().some(o=>o.Q.qui===k&&o.q.e>=2);
 /* le camp se repeuple avec ceux qu’on a sauvés */
 G.campPnj=()=>{const L=G.camp,V=VILLES[L.vi];for(const k in V.comp){const p=PNJ[k],[x,z,r]=V.comp[k],la=L.npcs.find(n=>n.qui===k&&n.co),v=G.c&&G.c.q&&G.sauve(k);if(v&&!la){const a=W.actor(p.f);a.root.position.set(x,0,z);a.root.rotation.y=r;L.group.add(a.root);L.npcs.push({a,n:p.n+', '+p.t,x,z,k:p.k,qui:k,co:1});W.solid(L,x,z,.5)}else if(!v&&la){L.group.remove(la.a.root);W.kill(la.a);L.npcs.splice(L.npcs.indexOf(la),1);W.unsolid(L,x,z)}}};
-G.recois=(d,z)=>{const c=G.c,q=G.q(d,z),Q=QUETES[z];if(!q||q.e!==2)return;q.e=3;const L=areaLevel(d,z,0)+1,pi=k=>{c.pi[k]=(c.pi[k]||0)+1;UI.log('Reçu : '+PIERRES[k].n,PIERRES[k].c)},page=n=>{for(let i=0;i<n;i++){const m=MOTS.find(m=>!G.S.pages.includes(m.id)&&!G.S.mots.includes(m.id));if(m){G.S.pages.push(m.id);UI.log('Nouvelle page dans ton carnet des runes.','#ffb45a')}else pi(tirePierre(L+6,1))}};
+G.recois=(d,z)=>{const c=G.c,q=G.q(d,z),Q=QUETES[z];if(!q||q.e!==2)return;q.e=3;const L=areaLevel(d,z,0)+1,pi=k=>{c.pi[k]=(c.pi[k]||0)+1;UI.log('Reçu : '+PIERRES[k].n,PIERRES[k].c)},page=n=>{for(let i=0;i<n;i++)pi(tirePierre(L+6,1))};
  if(z===6){if(d)for(let i=0;i<3;i++)pi(tirePierre(L+8,.8));else{pi('keth');pi('vorn')}page(1)}
  if(z===0){c.libre=(c.libre||0)+1;page(2)}
- if(z===1){c.sp++;c.poche=(c.poche||0)+1;c.ch.push(charme(L+2,1))}
+ if(z===1){c.sp++;c.poche=(c.poche||0)+1;G.addCh(charme(L+2,1))}
  if(z===7){c.grav=(c.grav||0)+1;if(d)pi(tirePierre(L+8,1))}
  if(z===2){c.or+=400+L*L*9;c.rab=1;if(d)pi(tirePierre(L+8,1))}
  if(z===3){c.bres=(c.bres||0)+5;c.bpot=1}
  if(z===4)c.forge=(c.forge||0)+1;
  if(z===8){c.sp+=2;c.pts+=5}
- if(z===9){c.par=Math.min(16,c.par+4);G.carte();c.ch.length<POCHE(c)?c.ch.push(charme(L+3,.8)):pi(tirePierre(L+6,.8));pi(tirePierre(L+4,.8))}
+ if(z===9){c.par=Math.min(16,c.par+4);G.carte();G.addCh(charme(L+3,.8))||pi(tirePierre(L+6,.8));pi(tirePierre(L+4,.8))}
  if(z===10){c.pts+=5;pi(tirePierre(L+8,1));G.carte();G.page()}
  G.calc();sfx('rare');W.burst(G.h.x,.4,G.h.z,'or',60,6,.5);G.ring(G.h.x,G.h.z,3,'or',.7);UI.log('Récompense : '+Q.rec+'.','#ffe0a0');G.campPnj();G.save()};
 G.forge=s=>{const c=G.c;if(!c.forge)return;const it=makeItem(c.lv,Math.random()<.5?'unique':'ensemble',s);if(!G.put(it))return UI.log('Ton sac est plein.','#ff8a70');c.forge--;sfx('rare');UI.log('Brann te tend : '+it.name,RAR[it.rar].c);G.save()};
@@ -157,6 +166,6 @@ G.contrats=()=>{const c=G.c;c.ct=c.ct||[];while(c.ct.length<3)c.ct.push(G.nvCont
 const CTX={fam:q=>'Abats '+q.nb+' '+FAM[q.a].np.toLowerCase(),elite:q=>'Abats '+q.nb+' chefs de meute',coffre:q=>'Ouvre '+q.nb+' coffres',tonneau:q=>'Casse '+q.nb+' tonneaux, caisses ou jarres',fleau:()=>'Abats le Fléau d’une terre maudite',boss:q=>'Vaincs '+BOSS[q.a].n};
 G.ct=(t,a='')=>{if(!G.c||!G.c.ct)return;for(const q of G.c.ct)if(q.t===t&&q.a===a&&q.n<q.nb&&++q.n>=q.nb){UI.log('Contrat rempli : '+CTX[t](q)+'. Passe au tableau d’une ville.','#ffe0a0');sfx('niveau')}};
 G.ctMort=m=>{if(m.fam)G.ct('fam',m.fam);if(m.el1&&!m.fleau&&!m.serm)G.ct('elite');if(m.boss){G.ct('boss',m.boss);if(!G.L.touB&&!G.L.uber&&!G.c.st.intact){G.c.st.intact=1;G.titres()}}};
-G.paie=i=>{const c=G.c,q=c.ct[i];if(!q||q.n<q.nb)return;const L=c.lv,o=Math.round((150+L*L*5+L*40)*(q.pr==='objet'?1:1.3));if(q.pr==='objet'){const it=makeItem(L,Math.random()<.07?'unique':Math.random()<.12?'ensemble':'rare',G.wantSlot(L+6));if(!G.put(it))return UI.log('Ton sac est plein.','#ff8a70');UI.log('Reçu : '+it.name,RAR[it.rar].c)}if(q.pr==='pierre'){const k=tirePierre(L+5,.75);c.pi[k]=(c.pi[k]||0)+1;UI.log('Reçu : '+PIERRES[k].n,PIERRES[k].c)}if(q.pr==='charme'){if(c.ch.length>=POCHE(c))return UI.log('Ta poche à charmes est pleine.','#ff8a70');const h=charme(L+2,.6);c.ch.push(h);UI.log('Reçu : '+h.n,'#c8a0ff')}c.or+=o;c.st.contrat++;c.ct.splice(i,1);G.contrats();sfx('rare');G.calc();G.save()};
+G.paie=i=>{const c=G.c,q=c.ct[i];if(!q||q.n<q.nb)return;const L=c.lv,o=Math.round((150+L*L*5+L*40)*(q.pr==='objet'?1:1.3));if(q.pr==='objet'){const it=makeItem(L,Math.random()<.07?'unique':Math.random()<.12?'ensemble':'rare',G.wantSlot(L+6));if(!G.put(it))return UI.log('Ton sac est plein.','#ff8a70');UI.log('Reçu : '+it.name,RAR[it.rar].c)}if(q.pr==='pierre'){const k=tirePierre(L+5,.75);c.pi[k]=(c.pi[k]||0)+1;UI.log('Reçu : '+PIERRES[k].n,PIERRES[k].c)}if(q.pr==='charme'){const h=charme(L+2,.6);if(!G.addCh(h))return UI.log('Ta bourse à charmes est pleine.','#ff8a70');UI.log('Reçu : '+h.n,'#c8a0ff')}c.or+=o;c.st.contrat++;c.ct.splice(i,1);G.contrats();sfx('rare');G.calc();G.save()};
 /* ---- Titres ---- */
 G.titres=()=>{const c=G.c;if(!c||!c.st||!c.ti)return;for(const t of TITRES)if(!c.ti.includes(t[0])&&t[3](c)){c.ti.push(t[0]);if(!c.tp||TITRES.indexOf(t)<5)c.tp=t[0];setTimeout(()=>{if(G.c===c){UI.banner(c.n+titre({tp:t[0]}),'Nouveau titre');UI.log('Titre gagné : '+c.n+titre({tp:t[0]})+'.','#ffd040');sfx('serie')}},3400)}};

@@ -58,17 +58,14 @@ G.sol2=L=>{const S=L.sol2||(L.sol2=new Map()),h=G.h;for(const d of L.drops){if((
 
 /* ================= Les villes vivent, et grandissent avec ceux qu'on sauve ================= */
 G.aides=v=>{let n=0;if(G.c&&G.c.q)for(const o of G.qListe())if(o.q.e>=2&&ACTEZ[o.z]===v)n++;return n};
-const DIRE=['Les Veilleurs sont passés, ce matin.','Ma fille dort enfin sans lumière.','On dit que tu ne dors jamais.','Il fait moins froid, depuis que tu es là.','Tu as du sang sur la manche. Encore.','Ne regarde pas dans le puits, la nuit.','J’ai compté les bougies. Il en manque une.','Tu descends encore ? Alors reviens.'];
 G.habiter=L=>{const v=L.vi,na=G.aides(v),N=L.N;L.na=na;L.hab=[];const libre=()=>{for(let i=0;i<200;i++){const x=ri(2,N-3)*CS+1,z=ri(2,N-3)*CS+1;if(W.walk(L,x+.6,z+.6)&&W.walk(L,x-.6,z-.6)&&!L.blk[Math.floor(z/CS)*N+Math.floor(x/CS)]&&!L.npcs.some(n=>Math.hypot(n.x-x,n.z-z)<2.2)&&W.flow(L,Math.floor(x/CS),Math.floor(z/CS))[Math.floor(VILLES[v].sp[1]/CS)*N+Math.floor(VILLES[v].sp[0]/CS)]<900)return[x,z]}return null};
- const add=(k,f,s,c)=>{const p=libre();if(!p)return;const a=W.actor(f,f==='paysan'?pick([0x6a4a30,0x3a4a5a,0x5a5a34,0x6a2c28,0x4a3a5a]):0);if(c)a.mats[0].color.setRGB(...c);a.root.scale.multiplyScalar(s);a.root.position.set(p[0],0,p[1]);L.group.add(a.root);L.hab.push({k,a,x:p[0],z:p[1],w:rnd(3),v:k==='chien'?3.4:k==='enfant'?3.2:rnd(1.1,1.7),s})};
- for(let i=0;i<Math.min(6,2+na*2);i++)add('hab',i%3===2?'aubin':'paysan',rnd(.94,1.05));for(let i=0;i<Math.min(3,1+na);i++)add('enfant','paysan',.62);add('chien','loup',.52,[1.5,1.05,.7]);
+ {const p=libre();if(p){const a=W.actor('loup');a.mats[0].color.setRGB(1.5,1.05,.7);a.root.scale.multiplyScalar(.52);a.root.position.set(p[0],0,p[1]);L.group.add(a.root);L.hab.push({k:'chien',a,x:p[0],z:p[1],w:rnd(3),v:3.4,s:.52})}}
  /* chaque sauvetage laisse une trace : lumière, étal, bannière */
  const P=[['lanterne',.22],['jarre',.4],['caisse',.45],['banniere',.15],['lanterne',.22],['tonneau',.4],['banniere',.15]];for(let i=0;i<Math.min(P.length,na*2);i++){const p=libre();if(!p)continue;const[k,r]=P[i];L.outil(k,p[0],p[1],rnd(6),r);if(k==='lanterne')flameSpots(L,p[0]+.3,1.6,p[1],TH[L.th].torch,1.2)}
- {const p=libre();if(p){const a=W.actor('paysan',0x7a3a20);a.root.position.set(p[0],0,p[1]);a.root.rotation.y=.7;L.group.add(a.root);W.solid(L,p[0],p[1],.4);L.luth={a,x:p[0],z:p[1]}}}
+ L.poules=4+na*2;
  G.betes(L);L.anim=[]};
 G.ville=(L,dt)=>{const h=G.h;if(!L.hab||G.mode!=='jeu')return;for(const b of L.hab){const D=Math.hypot(b.x-h.x,b.z-h.z);let mv=0;b.w-=dt;if(b.p){const x=b.p[0]-b.x,z=b.p[1]-b.z,q=Math.hypot(x,z);if(q<.4||(b.pt-=dt)<0)b.p=null,b.w=b.k==='hab'?rnd(1.5,7):rnd(.3,2);else{const X=b.x,Z=b.z;mv=b.v;W.move(L,b,x/q*mv*dt,z/q*mv*dt,.3);if(Math.hypot(b.x-X,b.z-Z)<mv*dt*.2&&(b.bl=(b.bl||0)+dt)>.6){b.p=null;b.bl=0;b.w=.4}const r=b.a.root.rotation;r.y+=(((Math.atan2(x,z)-r.y+Math.PI)%6.2832+6.2832)%6.2832-Math.PI)*Math.min(1,dt*7)}}
-  else if(b.w<=0){const c=b.k==='chien'||b.k==='enfant'?pick(L.hab.filter(o=>o!==b&&o.k!=='hab')):null;for(let i=0;i<10;i++){const a=rnd(6.28),d=rnd(2,b.k==='hab'?9:6),x=(c&&Math.random()<.6?c.x:b.x)+Math.cos(a)*d*(c?.4:1),z=(c?c.z:b.z)+Math.sin(a)*d*(c?.4:1);if(W.clear(L,b.x,b.z,x,z)&&W.walk(L,x+.4,z+.4)&&W.walk(L,x-.4,z-.4)){b.p=[x,z];b.pt=8;break}}if(!b.p)b.w=1}
-  else if(b.k==='hab'&&D<2.2){const r=b.a.root.rotation;r.y+=(((Math.atan2(h.x-b.x,h.z-b.z)-r.y+Math.PI)%6.2832+6.2832)%6.2832-Math.PI)*Math.min(1,dt*5);if(!(G.dit>G.t)&&!b.dit){b.dit=1;G.dit=G.t+14;UI.log('« '+pick(DIRE)+' »','#d8cba8')}}
+  else if(b.w<=0){const c=null;for(let i=0;i<10;i++){const a=rnd(6.28),d=rnd(2,b.k==='hab'?9:6),x=(c&&Math.random()<.6?c.x:b.x)+Math.cos(a)*d*(c?.4:1),z=(c?c.z:b.z)+Math.sin(a)*d*(c?.4:1);if(W.clear(L,b.x,b.z,x,z)&&W.walk(L,x+.4,z+.4)&&W.walk(L,x-.4,z-.4)){b.p=[x,z];b.pt=8;break}}if(!b.p)b.w=1}
   if(b.k==='chien'&&D<3&&!(G.wouf>G.t)){G.wouf=G.t+rnd(9,20);sfx('chien')}
   b.a.root.position.set(b.x,0,b.z);W.anim(b.a,dt,mv/Math.sqrt(b.s),G.t)}
  const l=L.luth;if(l){l.a.cast=Math.max(l.a.cast,.35);W.anim(l.a,dt,0,G.t);if(Math.hypot(l.x-h.x,l.z-h.z)<13)A.luth()}
