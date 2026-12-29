@@ -14,3 +14,8 @@
 - Une copie du jeu existe en artefact claude.ai : https://claude.ai/artifact/KB3EkULQjfYKqJvcUnwfYb. La mettre à jour avec les mêmes fichiers.
 - Rendu réaliste : `jeu/rendu.js` (W.matiere, éclairage par image, flaques et reflets, lumière dans l'air, feuillages), `jeu/chocs.js` (débris physiques, sons de pas et d'ambiance), textures `jeu/m_matieres.js` et `m_matieres_hd.js` (`sculpt/matieres.py sortie taille qualité` : 512 74 et 1024 80). Humidité de chaque lieu : tableau MOUILLE. Reflets et ombres de lune dans l'air : qualité maximale seulement.
 - Personnages Higgsfield : 4 vues en T (face, gauche, dos, droite : Seedream) puis `tripo_h3_1_multiview_to_3d` ; montage `TOURNE=1 [HD=_hd] python3 tripo.py nom fichier.glb faces .51 .28 .098 .24 .375 .845`. Héroïne refaite ainsi (couleur 1.02 dans skinMat).
+
+## Personnages et armes Higgsfield (déc. 2026)
+- `sculpt/monter.sh` + `tripo.py` (PERSO=1, TEX=…) : GLB en T -> `p_<forme>(_hd).js`. `perso.js` les charge en arrière-plan après le démarrage ; les anciens modèles servent en attendant.
+- `sculpt/armes3d.py` : 22 armes et boucliers -> `p_armes(_hd).js` (constante ARM3 : modèle, textures, icône). `gestes.js` : apparence, tenue (seconde main par bras à deux os), gestes par famille (table GST), corde d'arc animée.
+- Deux modèles par famille : ouvrages 0-1 et ouvrages 2-3 / ensembles / uniques.
