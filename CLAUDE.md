@@ -19,3 +19,4 @@
 - `sculpt/monter.sh` + `tripo.py` (PERSO=1, TEX=…) : GLB en T -> `p_<forme>(_hd).js`. `perso.js` les charge en arrière-plan après le démarrage ; les anciens modèles servent en attendant.
 - `sculpt/armes3d.py` : 22 armes et boucliers -> `p_armes(_hd).js` (constante ARM3 : modèle, textures, icône). `gestes.js` : apparence, tenue (seconde main par bras à deux os), gestes par famille (table GST), corde d'arc animée.
 - Deux modèles par famille : ouvrages 0-1 et ouvrages 2-3 / ensembles / uniques.
+- `sculpt/sons.py` : mp3 Higgsfield -> `p_sons.js` et `p_musique.js`. `bruits.js` : lecture spatialisée, voix par espèce (table VX), impacts, feu et vent, musique par lieu en fondu. Les sons synthétiques de `son.js` et `chocs.js` restent en secours.
