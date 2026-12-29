@@ -16,6 +16,7 @@ jobs:
   app:
     needs: prepare
     strategy:
+      fail-fast: false
       matrix:
         include:
           - { os: macos-latest, cible: mac, fichier: Valmorne-Mac.dmg }

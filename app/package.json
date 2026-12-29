@@ -6,10 +6,12 @@
   "author": "Antoine",
   "main": "main.js",
   "private": true,
+  "repository": "github:fleursanux/Valmorne",
   "scripts": { "start": "electron .", "mac": "electron-builder --mac --publish never", "win": "electron-builder --win --publish never" },
   "devDependencies": { "electron": "45.8.2", "electron-builder": "26.18.0" },
   "build": {
     "appId": "ch.antoine.valmorne",
+    "publish": null,
     "files": ["main.js", "attente.html"],
     "directories": { "buildResources": "build", "output": "sortie" },
     "mac": { "category": "public.app-category.role-playing-games", "target": [{ "target": "dmg", "arch": ["universal"] }], "artifactName": "Valmorne-Mac.dmg", "identity": "-", "hardenedRuntime": false },
