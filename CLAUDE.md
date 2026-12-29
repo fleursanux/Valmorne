@@ -9,5 +9,6 @@
 - Plein air, personnages sauvés, loup et coffre-monstre : `sculpt/nouveaux.py` vers `jeu/m_plus.js` (et `m_plus_hd.js` avec VOX/TRI).
 - Règles récentes : `jeu/quetes.js` (pierres, quêtes, mercenaires, coffres, événements, phases des boss, postures, terre maudite du jour, contrats, titres), `jeu/dehors.js` (lande, bourg, cime), `jeu/panneaux.js` (écrans). Leurs réglages sont à la fin de `jeu/data.js`.
 - Objets : `jeu/objets.js` (familles, propriétés, uniques, ensembles, pouvoirs, chances), `jeu/armes.js` (façons de frapper, pouvoirs en jeu, apparence), `jeu/m_objets.js` (formes : `sculpt/objets.py` puis `sculpt/emballe.py`).
+- Monde vivant : `jeu/regions.js` (les cinq régions ouvertes et leurs lieux, tableaux LX, LIEUX, PLAN), `jeu/donjons.js` (salles, portes, secrets, taches au sol), `jeu/vie.js` (ce qui se fouille : tableau FOU ; surprises, bêtes, ciel, suspense), `jeu/aventure.js` (monstres nommés, grottes, rencontres, carnet, cartes au trésor, vie des villes, pages d'histoire). Décors : `jeu/m_mondes.js` (`sculpt/mondes.py`). Zones 9 (Bois de Sylvemorte) et 10 (Marais du Havre) s'ajoutent à 6, 7 et 8.
 - Actes et villes : `jeu/villes.js`, bâtiments dans `jeu/m_villes.js` (`sculpt/villes.py`).
 - Une copie du jeu existe en artefact claude.ai : https://claude.ai/artifact/KB3EkULQjfYKqJvcUnwfYb. La mettre à jour avec les mêmes fichiers.

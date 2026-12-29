@@ -84,3 +84,5 @@ body::before{content:"";position:fixed;inset:0;z-index:8;pointer-events:none;box
 #cible{width:min(430px,62vw)}
 .ligne button{flex:none}.tch{flex-wrap:wrap}.tch .mut{flex:none;margin-right:3px}.tac .tch .mut{width:100%}
 #bulle .pou{color:#ffb45a;font-weight:600}
+
+body.carte :is(#hud,#menu,#lieu,#cible,#journal,#manche,#annonce){visibility:hidden}

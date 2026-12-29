@@ -1,6 +1,6 @@
 /* VALMORNE — les cinq actes et leurs villes */
 'use strict';
-const ROM=['I','II','III','IV','V'],ACTEZ={6:0,0:0,1:1,7:2,2:2,3:3,8:4,4:4,5:4};
+const ROM=['I','II','III','IV','V'],ACTEZ={6:0,0:0,9:1,1:1,7:2,2:2,10:3,3:3,8:4,4:4,5:4};
 Object.assign(TH,{
  sylve:{ext:1,sol:['pre',0xb0b8a0,'#111'],mur:['roche',0x5a6450,'#111'],hemi:.56,moon:1.05,fog:0x07110c,sky:0x9cd0a8,torch:0xffb050,fn:19,ff:38,herbe:[.2,.32,.13],chemin:[.36,.28,.18],loin:[.11,.18,.09]},
  safran:{ext:1,sol:['neige',0xe8cc98,'#111'],mur:['brique',0xa8804e,'#2a1c0c'],hemi:.72,moon:1.55,fog:0x1a1008,sky:0xffd09a,torch:0xffa040,fn:20,ff:40,herbe:[.5,.38,.22],chemin:[.58,.46,.3],loin:[.44,.32,.18]},
@@ -18,7 +18,7 @@ const VILLES=[
   comp:{maelle:[41,37,-2.2],aubin:[16.8,37.6,1.2],nerine:[21.6,25.6,.8],corvin:[42,31.4,-1.5]},qui:{marchand:'idris',merc:'aldric'},
   P:[['paysan','Idris, caravanier',35.6,24.2,2.9,'marchand',[1.5,1.05,.6]],['brann','Zoran, fondeur',40.4,27.4,-1.9,'creuset',[1.25,.9,.7]],['garde','Kadir, chef des gardes',18.6,32.6,1.8,'merc',[1.35,1.1,.75]]],O:{contrats:[31.4,38.8,3.6],coffre:[36.8,35.6],portail:[28.6,19],balise:[24.4,29.6]}},
  {n:'Havre-Noyé',a:'Les eaux du dessous',th:'marais',R:[[8,8,12,12],[17,14,7,6],[5,14,7,6]],M:[[10,7,'pilotis'],[16,7,'pilotis'],[21,11,'pilotis'],[6,11,'pilotis']],nu:(x,z)=>x>22.5&&x<37.5&&z>25.8&&z<32.2,sp:[28,30],tp:[23,34.4],mar:['Mère Anguille','« Tout ce que l’eau rend passe d’abord par mes mains. »'],forn:'de Goban',t:'« L’eau monte d’une marche par an. En bas, dans le temple, quelqu’un la tire vers lui. »',
-  comp:{maelle:[39.4,36,-2.2],aubin:[15.6,33.6,1.2],nerine:[21.4,23.4,.8],corvin:[40.8,30.6,-1.5]},qui:{merc:'aldric'},
+  comp:{maelle:[39.4,36,-2.2],aubin:[15.6,33.6,1.2],nerine:[21.4,23.4,.8],corvin:[40.8,30.6,-1.5]},qui:{marchand:'anguille',merc:'aldric'},
   P:[['odile','Mère Anguille, marchande',33.4,22.6,2.9,'marchand',[.6,1,1.15]],['brann','Goban, forgeur d’ancres',38.4,27.6,-1.9,'creuset',[.65,.85,1]],['corvin','Le Passeur',17.6,29.4,1.8,'merc',[.55,.7,.85]]],O:{contrats:[30.4,36.8,3.6],coffre:[36,34.4],portail:[27.4,18.8],balise:[23.4,28]}},
  {n:'Bastion du Serment',a:'Le cœur de forge',th:'bastion',R:[[8,8,14,13],[18,15,6,6],[6,17,6,5]],M:[[10,7,'chalet'],[17,7,'chalet'],[22,12,'chalet'],[6,12,'chalet']],sp:[30,32],tp:[24,36.6],mar:['Ombeline','« Les réserves sont comptées. Toi aussi, d’ailleurs. »'],forn:'de Brann',t:'« Sous la montagne, il y a la forge. Dans la forge, il y a un cœur. Il faut qu’il s’arrête. »',
   comp:{maelle:[41,37,-2.2],aubin:[17,38,1.2],nerine:[22.4,25,.8],corvin:[42.4,32.4,-1.5]},qui:{creuset:'brann',merc:'aude'},
@@ -32,7 +32,7 @@ G.batir=v=>{if(G.camp&&G.camp.vi===v)return;const old=G.camp;if(old){if(W.cur===
  const V=VILLES[v],L=G.camp=v?W.build(V.th,{ville:V}):W.level('camp',{camp:1});L.d=0;L.vi=v;L.ville=1;L.name=V.n;L.seen.fill(1);
  if(v)AMENAGE[V.th](L,V);
  for(const[f,n,x,z,r,k,c]of V.P){const a=W.actor(f);if(c)for(const m of a.mats)m.color.multiply(new THREE.Color(...c));a.root.position.set(x,0,z);a.root.rotation.y=r;L.group.add(a.root);L.npcs.push({a,n,x,z,k,qui:V.qui[k]});W.solid(L,x,z,.5)}
- const O=V.O;L.outil('tableau',...O.contrats,.7);L.npcs.push({n:'Contrats',x:O.contrats[0],z:O.contrats[1],k:'contrats',o:1},{n:'Coffre',x:O.coffre[0],z:O.coffre[1],k:'coffre',o:1},{n:'Grande porte',x:O.portail[0],z:O.portail[1],k:'portail',o:1},{n:'Balise de la ville',x:L.wp.x,z:L.wp.z,k:'balise',o:1})};
+ const O=V.O;L.outil('tableau',...O.contrats,.7);L.npcs.push({n:'Contrats',x:O.contrats[0],z:O.contrats[1],k:'contrats',o:1},{n:'Coffre',x:O.coffre[0],z:O.coffre[1],k:'coffre',o:1},{n:'Grande porte',x:O.portail[0],z:O.portail[1],k:'portail',o:1},{n:'Balise de la ville',x:L.wp.x,z:L.wp.z,k:'balise',o:1});G.habiter(L)};
 /* ce que toutes les villes partagent : porte, balise, coffre, forge */
 const commun=(L,V,c)=>{const p=L.outil,O=V.O,[x,z]=O.portail;p('arche',x,z-.6,0,0,1,c);W.solid(L,x-1.3,z-.6,.5);W.solid(L,x+1.3,z-.6,.5);L.addWp(...O.balise);p('coffre',O.coffre[0],O.coffre[1],-.9,.7);const f=V.P[1];p('enclume',f[2]-1.4,f[3]+.5,1,.6);L.portal={x,z:z-.6}};
 const lum=(L,k,x,z,ry=0,p=1,r=.22,h,dx=0,c)=>{L.outil(k,x,z,ry,r);const q=k==='lanterne'?[Math.cos(ry)*.38,-Math.sin(ry)*.38,1.6]:k==='brasero'?[0,0,1.15]:[0,0,1.7];flameSpots(L,x+q[0],h||q[2],z+q[1],c||TH[L.th].torch,p)};

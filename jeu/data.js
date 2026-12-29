@@ -57,6 +57,7 @@ const MOBS={
  loup:{n:'Loup des brumes',f:'loup',hp:.8,d:.85,v:5.2,r:1.6,s:1.05}, brule:{n:'Brûlé',f:'goule',hp:1,d:1,v:3.9,r:1.4,el:'feu',c:[.42,.22,.18],lu:'feu'}, incendiaire:{n:'Incendiaire',f:'pillard',hp:1.1,d:1,v:3,r:8,shot:'feu',c:[.8,.5,.42]},
  loupb:{n:'Loup des cimes',f:'loup',hp:1,d:.95,v:5.2,r:1.6,s:1.15,el:'froid',c:[2.3,2.5,2.9]}, ogre:{n:'Ogre des cimes',f:'colosse',hp:3.2,d:1.8,v:2,r:2.2,s:1.5,c:[.95,1.15,1.45]}, gele:{n:'Pèlerin gelé',f:'noye',hp:1.3,d:1.05,v:2.6,r:1.6,el:'froid',c:[1.5,1.8,2.2]},
  gardien:{n:'Gardien de pierre',f:'gardien',hp:7,d:1.6,v:2.6,r:2.1,s:1.35}, mimique:{n:'Coffre vorace',f:'mimic',hp:4.5,d:1.5,v:4,r:1.8,s:1.1}, grippe:{n:'Grippe-sou',f:'cornu',hp:4,d:0,v:6.4,r:0,s:.95,c:[2.6,1.7,.35],lu:'or'},
+ rodeur:{n:'Le Rôdeur',f:'goule',hp:15,d:1.7,v:3.7,r:1.9,s:1.75},
  diablotin:{n:'Cornu',f:'cornu',hp:.7,d:.95,v:4.4,r:1.4,el:'feu'}, forgeur:{n:'Maître-braise',f:'maitre',hp:2.6,d:1.7,v:2.4,r:2,s:1.3,el:'feu'}, sorcier:{n:'Souffle-cendre',f:'magef',hp:1,d:1.2,v:2.4,r:9.5,shot:'feu'}
 };
 const BOSS={
@@ -80,6 +81,8 @@ const ZONES=[
 /* plein air : une seule carte par région, ouverte quand on avance dans l’aventure (ap = zones vaincues dans la difficulté) */
 ZONES[6]={n:'Lande de Valmorne',e:['La lande brumeuse'],th:'lande',m:['loup','os','archer','goule'],ap:0,vers:0};
 ZONES[7]={n:'Bourg-en-Cendres',e:['Le bourg en flammes'],th:'bourg',m:['brule','incendiaire','diablotin','goule'],ap:2,vers:2};
+ZONES[9]={n:'Bois de Sylvemorte',e:['La forêt qui file'],th:'foret',m:['loup','araignee','cracheuse','goule'],ap:1,vers:1};
+ZONES[10]={n:'Marais du Havre',e:['Les eaux dormantes'],th:'palud',m:['noye','spectre','cracheuse','goule'],ap:3,vers:3};
 ZONES[8]={n:'Cime du Serment',e:['Le sommet enneigé'],th:'cime',m:['loupb','gele','ogre','spectre'],ap:4,vers:4};
 /* autels : un pouvoir pendant 30 secondes */
 const ALTARS={fureur:{n:'Autel de fureur',t:'Dégâts +60 %',c:0xff4020},hate:{n:'Autel de célérité',t:'Vitesse +40 %',c:0xffd040},egide:{n:'Autel d’égide',t:'Dégâts subis −50 %',c:0x60a0ff},fortune:{n:'Autel de fortune',t:'Meilleur butin, plus d’or',c:0x50e060},source:{n:'Autel de source',t:'Vie et essence se régénèrent vite',c:0xc070ff}};
@@ -88,7 +91,7 @@ const DUR=[{hp:1,d:1},{hp:2,d:1.8},{hp:3.4,d:2.45}]; /* dureté des monstres : N
 const wpKey=(d,z,f)=>z>5?200+d*10+z:d*10+z*2+f; /* une balise par niveau : 10 par difficulté */
 const PARCH=l=>8+l*2;
 const DIFF=['Normal','Cauchemar','Enfer'];
-const areaLevel=(d,z,f)=>z===5?50:z>5?1+d*16+(z-6)*6:Math.round(1+d*16+z*3+f*1.5);
+const areaLevel=(d,z,f)=>z===5?50:z>5?1+d*16+{6:0,9:3,7:6,10:9,8:12}[z]:Math.round(1+d*16+z*3+f*1.5);
 const mobHp=l=>20*Math.pow(1.135,l), mobDmg=l=>6*Math.pow(1.069,l), mobXp=l=>5*Math.pow(1.13,l), xpNeed=l=>Math.round(210*Math.pow(1.13,l)*(1+l*.02)), wDmg=l=>6*Math.pow(1.1,l);
 
 /* ================= PIERRES : gemmes, runes et combinaisons ================= */
@@ -136,8 +139,10 @@ const QUETES={
  2:{n:'La caravane perdue',qui:'idris',f:0,k:'caisse',nb:4,but:'Retrouve les caisses de la caravane d’Idris',txt:'La dernière caravane d’Idris n’est jamais arrivée. Ses caisses portent un losange rouge.',fin:'« Tout y est ! Enfin, presque. À partir d’aujourd’hui, tu paies le prix des amis. »',rec:'De l’or, et 20 % de remise chez tous les marchands'},
  3:{n:'La guérisseuse noyée',qui:'nerine',f:0,k:'cage',nb:1,but:'Délivre Nérine, dans les bassins',txt:'Une guérisseuse chantait près des bassins. On l’entend encore, plus bas.',fin:'« L’eau m’a rendu mon souffle, je te rends un peu du tien. Que rien ne t’atteigne tout à fait. »',rec:'Toutes les résistances +5 pour toujours, potions plus fortes'},
  4:{n:'Le marteau de Brann',qui:'brann',f:0,k:'porteur',nb:1,but:'Reprends le marteau de Brann au Maître-braise',txt:'Brann a laissé son meilleur marteau dans la forge, le jour où il a fui. Un Maître-braise s’en sert.',fin:'« Mon marteau ! Dis-moi ce qu’il te manque, je te le forge ce soir. Sans payer. »',rec:'Brann forge l’objet de ton choix, unique ou d’ensemble'},
+ 9:{n:'Trois lanternes',qui:'seve',f:0,k:'lanterne',nb:3,but:'Rallume les lanternes du vieux chemin',txt:'Les passeurs laissaient trois lanternes allumées dans le bois. Quelque chose les a étouffées sous la soie.',fin:'« On voit de nouveau les lumières depuis la porte. Les anciens pleurent, et moi je fais semblant que non. »',rec:'Un charme puissant, une rune, une carte au trésor, quatre parchemins'},
+ 10:{n:'Les cloches englouties',qui:'anguille',f:0,k:'cloche',nb:3,but:'Fais sonner les trois cloches du marais',txt:'Le village d’avant est sous l’eau. Ses cloches sonnent encore, si quelqu’un ose les frapper.',fin:'« J’ai compté trois coups. Ma mère disait que ça renvoie les noyés au lit. On va dormir, ce soir. »',rec:'5 points d’attribut, une rune rare, une carte au trésor'},
  8:{n:'Le serment des trois',qui:'aude',f:0,k:'serment',nb:3,but:'Réveille et vaincs les trois gardiens du sommet',txt:'Trois gardiens de pierre veillent au sommet. Ils n’obéissent qu’à qui les a vaincus.',fin:'« Les gardiens se sont agenouillés ? Alors je n’ai plus rien à t’apprendre. »',rec:'2 points de compétence, 5 points d’attribut'}};
-const ORDREQ=[6,0,1,7,2,3,8,4];
+const ORDREQ=[6,0,9,1,7,2,10,3,8,4];
 /* phases des boss : [action, ce qu’il dit] aux deux tiers puis au tiers de sa vie */
 BOSS.mordrain.ph=[['urnes','Mes morts portent mon âme. Trouve-la.'],['obscur','Que la nuit retombe sur mon royaume !']];
 BOSS.ysmelda.ph=[['cache','Lève les yeux, petite proie…','poison'],['urnes','Mes œufs me nourrissent encore.','oeuf']];
@@ -151,7 +156,7 @@ const FAM={mort:{n:'Mort-vivant',np:'Morts-vivants',c:'#b8e0a0',res:{feu:-35,phy
  bete:{n:'Bête',np:'Bêtes',c:'#e0b070',res:{phys:-25,poison:-30,foudre:38},t:'Les coups et le poison les abattent vite. Leur cuir disperse la foudre.'},
  demon:{n:'Démon',np:'Démons',c:'#ff8070',res:{foudre:-35,feu:50},t:'Nés du feu, ils n’en craignent rien. La foudre les déchire.'},
  homme:{n:'Vivant',np:'Vivants',c:'#a8c8ff',res:{poison:-40,phys:-10,foudre:15,feu:15},t:'De chair et de sang : le poison et l’acier suffisent.'}};
-{const F={mort:'os archer goule colosse momie noye spectre gele',bete:'araignee cracheuse couvee scarabee loup loupb ogre',demon:'diablotin forgeur sorcier brule mimique grippe',homme:'officiant pillard prophete incendiaire gardien'};for(const f in F)for(const k of F[f].split(' '))MOBS[k].fam=f;
+{const F={mort:'os archer goule colosse momie noye spectre gele',bete:'araignee cracheuse couvee scarabee loup loupb ogre',demon:'diablotin forgeur sorcier brule mimique grippe',demon2:'rodeur',homme:'officiant pillard prophete incendiaire gardien'};for(const f in F)for(const k of F[f].split(' '))MOBS[k].fam=f==='demon2'?'demon':f;
  MOBS.noye.res={foudre:-30,feu:15};MOBS.scarabee.res={foudre:70};MOBS.spectre.res={phys:45};MOBS.gardien.res={poison:75,phys:20};MOBS.gardien.fam='mort';for(const[k,f]of[['mordrain','mort'],['ysmelda','bete'],['kharoum','bete'],['hierophante','homme'],['azgaroth','demon']])BOSS[k].fam=f}
 const ELN={phys:'les coups',feu:'le feu',foudre:'la foudre',poison:'le poison',froid:'le froid'},ELD={phys:'aux coups',feu:'au feu',foudre:'à la foudre',poison:'au poison',froid:'au froid'};
 /* ================= AURAS DU MERCENAIRE : deux runes dans son médaillon, l’ordre ne compte pas ================= */
@@ -170,10 +175,10 @@ const auraDe=l=>l&&l.length===2?AURAS.find(a=>a.r.every(k=>l.includes(k))&&(l[0]
 /* ================= CHASSE : terre maudite du jour et contrats ================= */
 const jour=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 const MAUX={nuee:{n:'Nuée',t:'moitié plus d’ennemis'},vifs:{n:'Sang vif',t:'ennemis plus rapides, expérience +30 %'},riche:{n:'Veine d’or',t:'or et pierres deux fois plus fréquents'},nuit:{n:'Nuit sans lune',t:'obscurité, trouvaille +40 %'},colere:{n:'Colère',t:'ennemis plus violents, meilleurs objets'}};
-const terreDuJour=(c,j=jour())=>{let x=j*2654435761%4294967296;const R=n=>{x=(x*1664525+1013904223)%4294967296;return Math.floor(x/4294967296*n)};R(3);const Z=[6,0,1,7,2,3,8,4],z=Z[R(8)],k=Object.keys(MAUX),a=k.splice(R(5),1)[0],b=k[R(4)];return{j,z,maux:[a,b]}};
+const terreDuJour=(c,j=jour())=>{let x=j*2654435761%4294967296;const R=n=>{x=(x*1664525+1013904223)%4294967296;return Math.floor(x/4294967296*n)};R(3);const Z=[6,0,9,1,7,2,10,3,8,4],z=Z[R(10)],k=Object.keys(MAUX),a=k.splice(R(5),1)[0],b=k[R(4)];return{j,z,maux:[a,b]}};
 const PRIME={pierre:'une rune ou une gemme rare',charme:'un charme puissant',objet:'un objet rare, ou bien mieux avec de la chance'};
 /* ================= TITRES ================= */
 const TITRES=[
  ['veilleuse','la Veilleuse','Vaincs Azgaroth en Normal',c=>c.prog>=5],['rois','la Tueuse de rois','Vaincs Azgaroth en Cauchemar',c=>c.prog>=10],['indomptee','l’Indomptée','Vaincs Azgaroth en Enfer',c=>c.prog>=15],['reine',', Reine de Valmorne','Abats les Trois Couronnes',c=>c.uber>0],['immortelle','l’Immortelle','Finis l’Enfer en Extrême, avec une seule vie',c=>c.hc&&c.prog>=15],
- ['liberatrice','la Libératrice','Accomplis les huit quêtes du Normal',c=>ORDREQ.every(z=>c.q['0_'+z]?.e>=2)],['runiste','la Runiste','Réveille les treize combinaisons de runes',()=>G.S.mots.length>=MOTS.length],['intouchable','l’Intouchable','Vaincs un boss sans subir un seul coup',c=>c.st.intact],['traqueuse','la Traqueuse','Abats dix Fléaux',c=>c.st.fleau>=10],['main','Main des Veilleurs','Remplis vingt-cinq contrats',c=>c.st.contrat>=25],['faucheuse','la Faucheuse','Abats cinq mille ennemis',c=>c.kills>=5000],['eclipse','Fille de l’éclipse','Survis à dix éclipses',c=>c.st.eclipse>=10]];
+ ['liberatrice','la Libératrice','Accomplis les dix quêtes du Normal',c=>ORDREQ.every(z=>c.q['0_'+z]?.e>=2)],['runiste','la Runiste','Réveille les treize combinaisons de runes',()=>G.S.mots.length>=MOTS.length],['intouchable','l’Intouchable','Vaincs un boss sans subir un seul coup',c=>c.st.intact],['traqueuse','la Traqueuse','Abats dix Fléaux',c=>c.st.fleau>=10],['main','Main des Veilleurs','Remplis vingt-cinq contrats',c=>c.st.contrat>=25],['cartographe','la Cartographe','Remplis cinq carnets d’exploration',c=>c.carnet&&[6,0,9,1,7,2,10,3,8,4].filter(z=>{const C=c.carnet[z];return C&&G.carnetDe(z).every(q=>C[q[0]])}).length>=5],['secrets','aux Mille Secrets','Réunis toutes les pages d’histoire',()=>G.S.hist&&G.S.hist.length>=HIST.length],['faucheuse','la Faucheuse','Abats cinq mille ennemis',c=>c.kills>=5000],['eclipse','Fille de l’éclipse','Survis à dix éclipses',c=>c.st.eclipse>=10]];
 const titre=c=>{const t=TITRES.find(t=>t[0]===c.tp);return t?(t[1][0]===','?t[1]:' '+t[1]):''};
