@@ -53,7 +53,8 @@ const A0=W.anim;W.anim=(a,dt,mv,t)=>{A0(a,dt,mv,t);const r=a.ar;if(!r||a.dead)re
 /* héroïne : les nouvelles armes prennent leur place exacte dans la main */
 const E0=W.equipe;W.equipe=(a,e,te)=>{E0(a,e,te);a.ar=null;const rg=MODELS[a.form].rig;if(!rg||typeof ARM3==='undefined')return a;
  for(const[f,s]of[[a.foreR,-1],[a.foreL,1]])for(const m of f.children){const k=m.userData.a3;if(!k)continue;const fam=k.slice(0,-1);if(fam==='targe'||fam==='ecu'||fam==='pavois'){m.scale.setScalar(1);m.position.set(.085,-rg.wr*(fam==='pavois'?.7:.6),.02);m.rotation.set(0,1.25,0);continue}
-  if(a.f.wp==='claw')W.tenir(a,m,1,s);else W.tenir(a,m,1)}return a};
+  if(fam==='grimoire'){m.scale.setScalar(1);m.position.set(0,-rg.wr-.07,.09);m.rotation.set(.35,0,0);continue}if(a.f.wp==='claw')W.tenir(a,m,1,s);else W.tenir(a,m,1)}
+ for(const m of a.head.children){const k=m.userData.a3;if(!k)continue;const q={heaume:[1.06,.0,.015],cornu:[1.06,.02,.01],masque:[1,-.02,.045],diademe:[.8,.075,.01]}[k.slice(0,-1)];if(q){m.scale.setScalar(q[0]);m.position.set(0,(rg.h-rg.neck)*.5+q[1],q[2]);m.rotation.set(0,0,0)}}return a};
 /* ennemis et alliés */
 const R0=W.armer;W.armer=(a,form)=>{const D=PSO[form],rg=MODELS[form].rig;if(typeof ARM3==='undefined'||!D||!rg)return R0(a,form);for(const[b,k,s]of D.a||[]){const m=W.objet({b,k,l:1+k*15,rar:'normal',slot:'arme',v:k*7+3,name:'',aff:[]});if(!m)continue;if(!m.userData.a3)continue;(b==='arc'?a.foreL:a.foreR).add(m);W.tenir(a,m,s*(D.t||1))}};
 /* les armes arrivent : on rééquipe tout le monde */

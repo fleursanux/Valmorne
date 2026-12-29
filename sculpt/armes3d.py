@@ -4,8 +4,8 @@ import bpy,sys,os,json,base64,numpy as np
 from mathutils import Matrix
 D=sys.argv[-1];HD=os.environ.get('HD','');Z=512 if HD else 256;out=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','valmorne','')
 # nom : longueur en mètres, hauteur de la main (fraction), seconde main, faces
-T=dict(epee0=(1.0,.12,0,2600),epee1=(1.08,.12,0,3400),masse0=(.86,.14,0,2800),masse1=(.98,.14,0,3400),hache0=(1.2,.2,.52,2400),hache1=(1.4,.2,.5,3600),baton0=(1.65,.5,0,3200),baton1=(1.7,.48,0,3600),arc0=(1.34,.5,0,2400),arc1=(1.32,.5,0,3400),dague0=(.46,.2,0,1800),dague1=(.54,.17,0,2600),lance0=(2.05,.36,.58,2000),lance1=(2.1,.36,.58,3000),faux0=(1.5,.3,.6,2400),faux1=(1.65,.3,.58,3600),griffe0=(.42,.1,0,3000),griffe1=(.5,.14,0,3200),jet0=(.34,.24,0,1600),targe0=(.62,.5,0,2600),ecu0=(.8,.52,0,2600),pavois0=(1.05,.5,0,2600))
-CASE=dict(epee=(80,240),masse=(80,240),hache=(160,240),baton=(80,320),arc=(160,240),dague=(80,160),lance=(80,320),faux=(160,240),griffe=(80,240),jet=(80,160),targe=(160,160),ecu=(160,160),pavois=(160,240))
+T=dict(epee0=(1.0,.12,0,2600),epee1=(1.08,.12,0,3400),masse0=(.86,.14,0,2800),masse1=(.98,.14,0,3400),hache0=(1.2,.2,.52,2400),hache1=(1.4,.2,.5,3600),baton0=(1.65,.5,0,3200),baton1=(1.7,.48,0,3600),arc0=(1.34,.5,0,2400),arc1=(1.32,.5,0,3400),dague0=(.46,.2,0,1800),dague1=(.54,.17,0,2600),lance0=(2.05,.36,.58,2000),lance1=(2.1,.36,.58,3000),faux0=(1.5,.3,.6,2400),faux1=(1.65,.3,.58,3600),griffe0=(.42,.1,0,3000),griffe1=(.5,.14,0,3200),jet0=(.34,.24,0,1600),targe0=(.62,.5,0,2600),ecu0=(.8,.52,0,2600),pavois0=(1.05,.5,0,2600),heaume0=(.37,.5,0,2200),cornu0=(.36,.5,0,3000),masque0=(.32,.5,0,2600),diademe0=(.16,.5,0,2200),grimoire0=(.31,.5,0,1500))
+CASE=dict(epee=(80,240),masse=(80,240),hache=(160,240),baton=(80,320),arc=(160,240),dague=(80,160),lance=(80,320),faux=(160,240),griffe=(80,240),jet=(80,160),targe=(160,160),ecu=(160,160),pavois=(160,240),heaume=(160,160),cornu=(160,160),masque=(160,160),diademe=(160,80),grimoire=(160,160))
 os.makedirs('/tmp/icones',exist_ok=True);R={}
 b64=lambda p:base64.b64encode(open(p,'rb').read()).decode()
 for name,(L,gr,g2,fc) in T.items():
@@ -24,6 +24,7 @@ for name,(L,gr,g2,fc) in T.items():
         v=np.array([q.co for q in bm.verts])
     z0=lo[2]+gr*dim[2];band=v[np.abs(v[:,2]-z0)<.03*dim[2]];c=(np.percentile(band,3,0)+np.percentile(band,97,0))/2
     if name[:3] in('tar','ecu','pav'):c[0]=(lo[0]+hi[0])/2;c[1]=hi[1]
+    if name[:4] in('heau','corn','masq','diad','grim'):c=(lo+hi)/2
     if name=='griffe0':c[0]=(lo[0]+hi[0])/2
     bm.transform(Matrix.Scale(k,4)@Matrix.Translation((-c[0],-c[1],-z0)));bm.to_mesh(o.data);bm.free();o.matrix_world.identity()
     def img(q):return [i for i in bpy.data.images if q in i.name][0]
@@ -40,7 +41,7 @@ for name,(L,gr,g2,fc) in T.items():
             from mathutils import Vector
             q.rotation_euler=(-Vector(q.location)).to_track_quat('-Z','Y').to_euler()
         P=np.array([q.co for q in o.data.vertices]);best=None
-        for a in np.radians(np.arange(-38,39,2)) if fam not in('targe','ecu','pavois') else [0]:
+        for a in np.radians(np.arange(-38,39,2)) if fam not in('targe','ecu','pavois','heaume','cornu','masque','diademe','grimoire') else [0]:
             x=P[:,0]*np.cos(a)+P[:,2]*np.sin(a);y=-P[:,0]*np.sin(a)+P[:,2]*np.cos(a);s=min((w-8)/(np.ptp(x)),(h-8)/np.ptp(y))*(1-.02*abs(a))
             if best is None or s>best[0]:best=(s,a,(x.min()+x.max())/2,(y.min()+y.max())/2)
         s,a,cx,cy=best;o.rotation_euler=(0,a,0);cam=bpy.data.cameras.new('c');cam.type='ORTHO';cam.ortho_scale=max(w,h)/s;co=bpy.data.objects.new('c',cam);S.collection.objects.link(co);co.location=(cx,-5,cy);co.rotation_euler=(1.5707963,0,0);S.camera=co;S.render.filepath=ic;S.render.image_settings.file_format='PNG';S.render.image_settings.color_mode='RGBA';bpy.ops.render.render(write_still=True);o.rotation_euler=(0,0,0)

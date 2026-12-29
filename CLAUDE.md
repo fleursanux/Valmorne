@@ -20,3 +20,6 @@
 - `sculpt/armes3d.py` : 22 armes et boucliers -> `p_armes(_hd).js` (constante ARM3 : modèle, textures, icône). `gestes.js` : apparence, tenue (seconde main par bras à deux os), gestes par famille (table GST), corde d'arc animée.
 - Deux modèles par famille : ouvrages 0-1 et ouvrages 2-3 / ensembles / uniques.
 - `sculpt/sons.py` : mp3 Higgsfield -> `p_sons.js` et `p_musique.js`. `bruits.js` : lecture spatialisée, voix par espèce (table VX), impacts, feu et vent, musique par lieu en fondu. Les sons synthétiques de `son.js` et `chocs.js` restent en secours.
+- `sculpt/decor3d.py` : 28 décors -> `p_decor1..4(_hd).js` (mêmes noms `d_…` et mêmes tailles que les anciens) ; `decor.js` donne la matière et remplace les pièces déjà posées. `W.matSeul` : maison avec sa propre matière (transparence devant l'héroïne).
+- `sculpt/betes.py` : loup, araignée, scarabée -> `p_betes(_hd).js` ; les variantes (cracheuse, Ysmelda, Khar-Oum) reprennent le modèle avec une teinte `co`.
+- Casques et grimoire : dans `armes3d.py`, posés par `gestes.js`.
