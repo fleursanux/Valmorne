@@ -12,47 +12,12 @@ const STATS={
  sk:['+{} à toutes les compétences',1,1], thorn:['Renvoie {} dégâts',3,8,1], ex:['{} % de chances d’explosion à la mort d’un ennemi',5,12], pieges:['+{} piège en même temps',1,1],
  gel:['{} % de chances de glacer l’ennemi frappé',3,8], ecl:['{} % de chances de foudroyer autour de toi en frappant',3,8], pen:['Ignore {} % des résistances ennemies',5,12]
 };
-const statTxt=(k,v)=>STATS[k][0].replace('{}',v);
+const statTxt=(k,v)=>STATS[k][0].replace('{}',v).replace('+-','−');
 const PFX={ed:'de cruauté',feu:'de brasier',fou:'d’orage',ias:'de vivacité',cast:'d’adresse',crit:'de précision',vie:'de vigueur',mana:'de mystère',forc:'du taureau',dex:'du lynx',vit:'de l’ours',ene:'du sage',defp:'de fer',rF:'de braise',rL:'de cuivre',rC:'de givre',rP:'de lierre',rA:'de prisme',mf:'du pilleur',gf:'d’avarice',ms:'du coureur',ll:'du vampire',reg:'de sève',esq:'du voile',pen:'de rupture',thorn:'d’épines'};
 
-/* ---- Bases : emplacement, taille dans le sac (l × h), noms par palier de niveau ---- */
-const BASES={
- arme:{w:1,h:3,n:['Griffes de fer','Katars courbes','Serres d’acier','Lames jumelles','Griffes runiques'],a:['ed','feu','fou','ias','cast','crit','ll','dex','forc','pen']},
- casque:{w:2,h:2,n:['Capuche','Casque clouté','Heaume','Masque de guerre','Couronne d’os'],a:['vie','mana','defp','rF','rL','rC','rP','mf','ene','crit']},
- torse:{w:2,h:3,n:['Cuir bouilli','Brigandine','Cotte de mailles','Plates légères','Cuirasse d’ombre'],a:['vie','defp','vit','rA','rF','rL','rC','rP','thorn','reg']},
- bouclier:{w:2,h:2,n:['Targe','Rondache','Écu','Pavois','Égide'],a:['defp','rA','rF','rL','rC','rP','esq','vie','thorn']},
- gants:{w:2,h:2,n:['Gants de cuir','Gantelets','Mitaines ferrées','Gantelets d’acier','Mains d’ombre'],a:['ias','cast','crit','dex','feu','fou','ll','mf']},
- ceinture:{w:2,h:1,n:['Corde','Ceinture','Ceinturon','Ceinture de plates','Sangle runique'],a:['vie','vit','forc','defp','reg','gf','rC','rP']},
- bottes:{w:2,h:2,n:['Sandales','Bottes','Bottes ferrées','Jambières','Pas-de-nuit'],a:['ms','rF','rL','rC','rP','dex','esq','mf','vie']},
- anneau:{w:1,h:1,n:['Anneau','Anneau','Chevalière','Chevalière','Sceau'],a:['vie','mana','rA','mf','crit','dex','forc','ene','ll','feu','fou']},
- amulette:{w:1,h:1,n:['Amulette','Amulette','Médaillon','Médaillon','Talisman'],a:['rA','vie','mana','feu','fou','mf','crit','reg','vit','dex']}
-};
 const SLOTS=['arme','casque','torse','bouclier','gants','ceinture','bottes','anneau','anneau2','amulette'];
 const SLOTN={arme:'Arme',casque:'Tête',torse:'Torse',bouclier:'Bouclier',gants:'Mains',ceinture:'Taille',bottes:'Pieds',anneau:'Anneau',anneau2:'Anneau',amulette:'Cou'};
 const RAR={normal:{n:'Normal',c:'#d8d2c4'},magique:{n:'Magique',c:'#7f92ff'},rare:{n:'Rare',c:'#f4e06a'},ensemble:{n:'Ensemble',c:'#3fdc4c'},unique:{n:'Unique',c:'#d0a45c'}};
-
-/* ---- Objets uniques : [nom, base, stats, phrase] ---- */
-const UNIQUES=[
- ['Mâchefer','arme',{ed:45,feu:35,ias:15},'Encore tiède.'],['Dernier Orage','arme',{ed:35,fou:45,cast:20},'Le ciel n’a jamais repris son dû.'],['Le Silence','arme',{ed:70,crit:14,ll:5},'Personne ne l’a entendu deux fois.'],['Dents de la Veuve','arme',{ed:50,ias:25,ex:18},'Elle sourit toujours.'],
- ['Regard du Fossoyeur','casque',{vie:22,ex:20,rP:30},'Il a tout vu descendre.'],['Couronne de Suie','casque',{sk:1,feu:25,rF:30},'Un roi pour les cendres.'],['Front d’Airain','casque',{defp:90,vit:9,rA:12},'Fendu, jamais percé.'],
- ['Peau-de-Nuit','torse',{esq:12,dex:10,rA:15,ms:8},'Cousue sans fil et sans témoin.'],['Le Rempart d’Elric','torse',{defp:120,vie:30,thorn:20},'Il tient encore debout.'],['Robe du Paratonnerre','torse',{fou:40,rL:40,mana:18},'Portée une seule fois par sept maîtres.'],
- ['Porte Close','bouclier',{defp:110,rA:18,esq:6},'Toc, toc.'],['Miroir de Braise','bouclier',{feu:30,rF:45,thorn:25},'On s’y voit brûler.'],
- ['Doigts d’Horloger','gants',{cast:30,pieges:1,crit:5},'Chaque piège à son heure.'],['Poigne-Sang','gants',{ias:20,ll:6,forc:9},'Ne serrez pas la main.'],
- ['La Longue Faim','ceinture',{vie:25,reg:5,mf:20},'On finit par s’y habituer.'],['Nœud du Pendu','ceinture',{vit:12,ex:12,rA:8},'Il avait raison.'],
- ['Semelles de Vent','bottes',{ms:28,esq:8,dex:8},'Déjà parti.'],['Marche-Braise','bottes',{ms:18,rF:40,feu:20},'Le sol se souvient.'],
- ['L’Œil du Pilleur','anneau',{mf:45,gf:80},'Il brille quand on ment.'],['Serment Rompu','anneau',{crit:9,ed:20,ll:3},'Deux moitiés, aucun regret.'],['Anneau du Noyé','anneau',{rC:40,mana:22,vie:18},'Toujours humide.'],
- ['Cœur de Valmorne','amulette',{sk:2,rA:14},'Il bat, si l’on écoute.'],['Goutte de Foudre','amulette',{fou:30,cast:15,rL:25},'Ne pas la secouer.'],['Charbon Vif','amulette',{feu:30,cast:15,rF:25},'Souffler dessus avec prudence.']
-];
-const TROPHEE=['Sceau des Trois Couronnes','anneau',{sk:3,rA:20,vie:40,ed:30},'Pris sur trois têtes, porté par une seule.'];
-
-/* ---- Ensembles : pièces et bonus selon le nombre porté ---- */
-const SETS={
- cendre:{n:'Legs du Cendrier',tint:0xa03818,p:{arme:['Tison du Cendrier',{ed:30,feu:25}],casque:['Voile du Cendrier',{vie:12,rF:25}],gants:['Paumes du Cendrier',{cast:15,feu:15}],bottes:['Traces du Cendrier',{ms:15,rF:15}]},b:{2:{feu:30},3:{rA:15,vie:20},4:{sk:2,feu:70}}},
- orage:{n:'Attirail de la Tempête',tint:0x3a62c8,p:{arme:['Éclats de Tempête',{ed:30,fou:25}],torse:['Manteau de Tempête',{defp:50,rL:30}],ceinture:['Ceinture de Tempête',{mana:12,vie:12}],amulette:['Œil de Tempête',{fou:20,cast:12}]},b:{2:{fou:30},3:{pieges:1,cast:15},4:{sk:2,fou:70}}},
- ombre:{n:'Rituel de l’Ombre',tint:0x6a3a9a,p:{arme:['Griffes du Rituel',{ed:45,crit:6}],casque:['Masque du Rituel',{crit:5,dex:6}],torse:['Linceul du Rituel',{esq:8,defp:40}],bottes:['Pas du Rituel',{ms:18,esq:4}],anneau:['Sceau du Rituel',{ll:3,ed:15}]},b:{2:{ias:20},3:{crit:12},4:{ll:4,ed:50},5:{sk:2,ed:100}}},
- garde:{n:'Devoir du Gardien',tint:0x9a9a8a,p:{casque:['Heaume du Gardien',{defp:60,vie:14}],torse:['Plates du Gardien',{defp:80,vit:8}],bouclier:['Mur du Gardien',{defp:80,rA:10}],gants:['Poing du Gardien',{forc:8,ias:10}],ceinture:['Sangle du Gardien',{vie:18,reg:3}]},b:{2:{vie:35},3:{rA:25},4:{thorn:50,reg:12},5:{sk:1,defp:150,vie:80}}},
- pilleur:{n:'Butin du Pilleur',tint:0x4a7a3a,p:{casque:['Bandeau du Pilleur',{mf:20,esq:3}],gants:['Doigts du Pilleur',{mf:15,crit:4}],bottes:['Fuite du Pilleur',{ms:20,gf:40}],anneau:['Part du Pilleur',{mf:20,vie:10}]},b:{2:{mf:30},3:{ex:25},4:{mf:60,sk:1}}}
-};
 
 /* ---- Compétences : trois voies, et des liens entre elles ---- */
 const VOIES={feu:{n:'Voie du feu',c:'#ff8a40',t:'Brûle les foules et fait sauter les corps. Redoutable contre les morts-vivants, freinée par les démons.'},orage:{n:'Voie de l’orage',c:'#8fb4ff',t:'Pièges et éclairs qui sautent d’une cible à l’autre. Redoutable contre les démons, freinée par les bêtes.'},ombre:{n:'Voie de l’ombre',c:'#c8a0ff',t:'Griffes, poison et mouvement. Redoutable contre les bêtes et les vivants, freinée par les morts-vivants.'},'':{n:'Commun',c:'#d8c8a0',t:'Utile à toutes les voies.'}};
@@ -119,37 +84,16 @@ ZONES[8]={n:'Cime du Serment',e:['Le sommet enneigé'],th:'cime',m:['loupb','gel
 /* autels : un pouvoir pendant 30 secondes */
 const ALTARS={fureur:{n:'Autel de fureur',t:'Dégâts +60 %',c:0xff4020},hate:{n:'Autel de célérité',t:'Vitesse +40 %',c:0xffd040},egide:{n:'Autel d’égide',t:'Dégâts subis −50 %',c:0x60a0ff},fortune:{n:'Autel de fortune',t:'Meilleur butin, plus d’or',c:0x50e060},source:{n:'Autel de source',t:'Vie et essence se régénèrent vite',c:0xc070ff}};
 const MERC=l=>120+l*l*2+l*40; /* prix du mercenaire */
-const DUR=[{hp:1,d:1},{hp:2.1,d:2},{hp:4,d:3}]; /* dureté des monstres : Normal, Cauchemar, Enfer */
+const DUR=[{hp:1,d:1},{hp:2,d:1.8},{hp:3.4,d:2.45}]; /* dureté des monstres : Normal, Cauchemar, Enfer */
 const wpKey=(d,z,f)=>z>5?200+d*10+z:d*10+z*2+f; /* une balise par niveau : 10 par difficulté */
 const PARCH=l=>8+l*2;
 const DIFF=['Normal','Cauchemar','Enfer'];
 const areaLevel=(d,z,f)=>z===5?50:z>5?1+d*16+(z-6)*6:Math.round(1+d*16+z*3+f*1.5);
 const mobHp=l=>20*Math.pow(1.135,l), mobDmg=l=>6*Math.pow(1.069,l), mobXp=l=>5*Math.pow(1.13,l), xpNeed=l=>Math.round(210*Math.pow(1.13,l)*(1+l*.02)), wDmg=l=>6*Math.pow(1.1,l);
 
-/* ---- Fabrication d'objets ---- */
-let _id=Date.now();
-const scale=(k,v,l)=>STATS[k][3]?Math.max(1,Math.round(v*(1+l*.09))):v;
-function finish(it){const b=BASES[it.slot],t=clamp(Math.floor(it.l/10),0,4);it.w=b.w;it.h=b.h;it.base=b.n[t];
- it.st={};for(const k in it.raw)it.st[k]=scale(k,it.raw[k],it.l);
- const q=it.rar==='unique'?1.25:it.rar==='ensemble'?1.18:it.rar==='rare'?1.1:1;
- if(it.slot==='arme'){const a=wDmg(it.l)*q;it.dmin=Math.max(1,Math.round(a*.75));it.dmax=Math.round(a*1.25)}
- else if(!['anneau','amulette'].includes(it.slot)){const m={torse:3,bouclier:2,casque:1.4,gants:1,bottes:1,ceinture:.8}[it.slot];it.def=Math.round((4+it.l*2.2)*m*q*(1+(it.st.defp||0)/100))}
- it.req=Math.max(1,it.l-3);if(!it.name)it.name=it.base;return it}
-function makeItem(l,rar,slot){l=Math.max(1,Math.round(l));const it={id:++_id,l,rar,raw:{}};
- if(rar==='unique'){const c=UNIQUES.filter(u=>!slot||u[1]===slot),u=pick(c.length?c:UNIQUES);it.slot=u[1];it.name=u[0];it.raw={...u[2]};it.fl=u[3];for(const k in it.raw)if(it.raw[k]>3)it.raw[k]=Math.round(it.raw[k]*rnd(.85,1.1))}
- else if(rar==='ensemble'){const c=[];for(const s in SETS)for(const p in SETS[s].p)if(!slot||p===slot)c.push([s,p]);const [s,p]=pick(c.length?c:[['ombre','arme']]);it.set=s;it.slot=p;it.name=SETS[s].p[p][0];it.raw={...SETS[s].p[p][1]}}
- else{it.slot=slot||pick(Object.keys(BASES));const n=rar==='rare'?ri(3,5):rar==='magique'?ri(1,2):0,a=[...BASES[it.slot].a];
-  if(!n&&(it.slot==='anneau'||it.slot==='amulette')){it.rar='magique';return makeItem(l,'magique',it.slot)}
-  for(let i=0;i<n&&a.length;i++){const k=a.splice(Math.floor(Math.random()*a.length),1)[0];it.raw[k]=ri(STATS[k][1],STATS[k][2])}
-  finish(it);if(rar==='magique')it.name=it.base+' '+PFX[Object.keys(it.raw)[0]];if(rar==='rare')it.name=pick(['Fléau','Serment','Morsure','Écho','Ruine','Voile','Griffe','Larme'])+' '+pick(['du corbeau','des brumes','de l’exil','du loup','des morts','d’hiver','sans retour'])}
- return chasses(finish(it))}
-function trophy(l){return finish({id:++_id,l,rar:'unique',slot:TROPHEE[1],name:TROPHEE[0],raw:{...TROPHEE[2]},fl:TROPHEE[3]})}
-const VENTE=.14; /* part du prix rendue à la vente */
-const price=it=>Math.round((8+it.l*it.l*.6)*({normal:1,magique:2,rare:4,ensemble:7,unique:9}[it.rar]));
-
 /* ================= PIERRES : gemmes, runes et combinaisons ================= */
 const CHASSE={arme:3,torse:3,casque:2,bouclier:2};
-function chasses(it){const m=CHASSE[it.slot];if(m&&it.ch===undefined){const q={normal:[.6,m],magique:[.4,2],rare:[.35,2],ensemble:[.3,1],unique:[.3,1]}[it.rar];it.ch=Math.random()<q[0]?ri(1,Math.min(m,q[1])):0;if(it.ch)it.g=[]}return it}
+function chasses(it){const m=CHASSE[it.slot];if(m&&it.ch===undefined){const q={normal:[.5,m],magique:[.3,2],rare:[.3,2],ensemble:[.3,1],unique:[.3,1]}[it.rar];it.ch=Math.random()<q[0]?ri(1,Math.min(m,q[1])):0;if(it.ch)it.g=[]}return it}
 const PIERRES={};
 {const G=[['rubis','rubis','m','#e0342c',{feu:[7,14,24]},{vie:[5,10,16]},{rF:[10,18,30]}],['saphir','saphir','m','#3c6cf0',{ene:[2,5,9]},{mana:[4,8,14]},{rC:[10,18,30]}],['topaze','topaze','f','#f0b428',{fou:[7,14,24]},{mf:[6,12,22]},{rL:[10,18,30]}],['emeraude','émeraude','f','#2cc060',{crit:[2,4,7]},{dex:[2,5,9]},{rP:[10,18,30]}],['amethyste','améthyste','f','#a050e0',{ed:[8,15,26]},{esq:[1,3,5]},{defp:[12,25,45]}],['diamant','diamant','m','#e8f4ff',{ias:[4,8,14]},{ene:[3,6,10]},{rA:[4,7,12]}]];
  for(const[k,n,g,c,a,t,b]of G)for(let i=1;i<4;i++){const v=o=>Object.fromEntries(Object.entries(o).map(([q,l])=>[q,l[i-1]])),N=n[0].toUpperCase()+n.slice(1);PIERRES[k+i]={k:k+i,t:'gemme',q:i,fam:k,c,n:i===1?'Éclat d'+(/^[éa]/.test(n)?'’':'e ')+n:N+' '+(i===2?'taillé':'parfait')+(g==='f'?'e':''),lv:[1,12,26][i-1],arme:v(a),casque:v(t),corps:v(b)}}
@@ -187,12 +131,12 @@ const MERCS={aldric:{n:'Aldric',f:'garde',t:'Garde. Solide, il attire les coups 
 const QUETES={
  6:{n:'L’archère des brumes',qui:'maelle',f:0,k:'cage',nb:1,but:'Délivre l’archère prisonnière des loups',txt:'Une archère des Veilleurs n’est pas rentrée. Des loups gardent sa cage, au bout de la lande.',fin:'« Je te dois la vie. Prends ces runes, Aubin saurait dire ce qu’elles valent ensemble. Et si tu veux un arc à tes côtés, demande. »',rec:'Maëlle devient mercenaire, deux runes'},
  0:{n:'Le copiste emmuré',qui:'aubin',f:0,k:'cage',nb:1,but:'Libère Aubin, le copiste, dans les ossuaires',txt:'Aubin copiait les noms des morts. Quelqu’un l’a enfermé avec eux.',fin:'« J’ai lu les vieux carnets. Certaines runes, posées dans le bon ordre, se réveillent. Je t’apprends tout ce que je sais. »',rec:'Deux pages du carnet des runes, une remise à zéro gratuite'},
- 1:{n:'Les couvées',qui:'odile',f:0,k:'nid',nb:5,but:'Détruis les couvées luisantes',txt:'La reine pond sans relâche. Brûle ses couvées avant qu’elles n’éclosent.',fin:'« Cinq de moins. Je dormirai mieux, et toi aussi. Tiens, ça portait chance à mon mari. »',rec:'1 point de compétence, un charme, une place de plus dans la poche'},
+ 1:{n:'Les couvées',qui:'seve',f:0,k:'nid',nb:5,but:'Détruis les couvées luisantes',txt:'La reine pond sans relâche. Brûle ses couvées avant qu’elles n’éclosent.',fin:'« Cinq de moins. Je dormirai mieux, et toi aussi. Tiens, ça portait chance à mon mari. »',rec:'1 point de compétence, un charme, une place de plus dans la poche'},
  7:{n:'Ceux qui n’ont pas fui',qui:'corvin',f:0,k:'paysan',nb:4,but:'Sauve les habitants cachés dans le bourg',txt:'Le bourg brûle depuis trois nuits. Des gens s’y cachent encore.',fin:'« Quatre vies. Le graveur du bourg est parmi elles : il mettra ton nom sur l’objet que tu voudras. »',rec:'Frère Corvin devient mercenaire, un objet gravé à ton nom'},
- 2:{n:'La caravane perdue',qui:'odile',f:0,k:'caisse',nb:4,but:'Retrouve les caisses de la caravane d’Odile',txt:'La dernière caravane d’Odile n’est jamais arrivée. Ses caisses portent un losange rouge.',fin:'« Tout y est ! Enfin, presque. À partir d’aujourd’hui, tu paies le prix des amis. »',rec:'De l’or, et 20 % de remise chez Odile'},
+ 2:{n:'La caravane perdue',qui:'idris',f:0,k:'caisse',nb:4,but:'Retrouve les caisses de la caravane d’Idris',txt:'La dernière caravane d’Idris n’est jamais arrivée. Ses caisses portent un losange rouge.',fin:'« Tout y est ! Enfin, presque. À partir d’aujourd’hui, tu paies le prix des amis. »',rec:'De l’or, et 20 % de remise chez tous les marchands'},
  3:{n:'La guérisseuse noyée',qui:'nerine',f:0,k:'cage',nb:1,but:'Délivre Nérine, dans les bassins',txt:'Une guérisseuse chantait près des bassins. On l’entend encore, plus bas.',fin:'« L’eau m’a rendu mon souffle, je te rends un peu du tien. Que rien ne t’atteigne tout à fait. »',rec:'Toutes les résistances +5 pour toujours, potions plus fortes'},
  4:{n:'Le marteau de Brann',qui:'brann',f:0,k:'porteur',nb:1,but:'Reprends le marteau de Brann au Maître-braise',txt:'Brann a laissé son meilleur marteau dans la forge, le jour où il a fui. Un Maître-braise s’en sert.',fin:'« Mon marteau ! Dis-moi ce qu’il te manque, je te le forge ce soir. Sans payer. »',rec:'Brann forge l’objet de ton choix, unique ou d’ensemble'},
- 8:{n:'Le serment des trois',qui:'aldric',f:0,k:'serment',nb:3,but:'Réveille et vaincs les trois gardiens du sommet',txt:'Trois gardiens de pierre veillent au sommet. Ils n’obéissent qu’à qui les a vaincus.',fin:'« Les gardiens se sont agenouillés ? Alors je n’ai plus rien à t’apprendre. »',rec:'2 points de compétence, 5 points d’attribut'}};
+ 8:{n:'Le serment des trois',qui:'aude',f:0,k:'serment',nb:3,but:'Réveille et vaincs les trois gardiens du sommet',txt:'Trois gardiens de pierre veillent au sommet. Ils n’obéissent qu’à qui les a vaincus.',fin:'« Les gardiens se sont agenouillés ? Alors je n’ai plus rien à t’apprendre. »',rec:'2 points de compétence, 5 points d’attribut'}};
 const ORDREQ=[6,0,1,7,2,3,8,4];
 /* phases des boss : [action, ce qu’il dit] aux deux tiers puis au tiers de sa vie */
 BOSS.mordrain.ph=[['urnes','Mes morts portent mon âme. Trouve-la.'],['obscur','Que la nuit retombe sur mon royaume !']];
@@ -227,7 +171,7 @@ const auraDe=l=>l&&l.length===2?AURAS.find(a=>a.r.every(k=>l.includes(k))&&(l[0]
 const jour=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 const MAUX={nuee:{n:'Nuée',t:'moitié plus d’ennemis'},vifs:{n:'Sang vif',t:'ennemis plus rapides, expérience +30 %'},riche:{n:'Veine d’or',t:'or et pierres deux fois plus fréquents'},nuit:{n:'Nuit sans lune',t:'obscurité, trouvaille +40 %'},colere:{n:'Colère',t:'ennemis plus violents, meilleurs objets'}};
 const terreDuJour=(c,j=jour())=>{let x=j*2654435761%4294967296;const R=n=>{x=(x*1664525+1013904223)%4294967296;return Math.floor(x/4294967296*n)};R(3);const Z=[6,0,1,7,2,3,8,4],z=Z[R(8)],k=Object.keys(MAUX),a=k.splice(R(5),1)[0],b=k[R(4)];return{j,z,maux:[a,b]}};
-const PRIME={pierre:'une rune ou une gemme rare',charme:'un charme puissant',objet:'un objet unique ou d’ensemble'};
+const PRIME={pierre:'une rune ou une gemme rare',charme:'un charme puissant',objet:'un objet rare, ou bien mieux avec de la chance'};
 /* ================= TITRES ================= */
 const TITRES=[
  ['veilleuse','la Veilleuse','Vaincs Azgaroth en Normal',c=>c.prog>=5],['rois','la Tueuse de rois','Vaincs Azgaroth en Cauchemar',c=>c.prog>=10],['indomptee','l’Indomptée','Vaincs Azgaroth en Enfer',c=>c.prog>=15],['reine',', Reine de Valmorne','Abats les Trois Couronnes',c=>c.uber>0],['immortelle','l’Immortelle','Finis l’Enfer en Extrême, avec une seule vie',c=>c.hc&&c.prog>=15],

@@ -89,11 +89,11 @@ W.actor=(form,tint)=>{const root=new THREE.Group(),a={root,form,ph:Math.random()
  if(a.f&&a.f.h)root.scale.setScalar(a.f.h);return a};
 /* armes tenues par les corps Tripo : pointe vers l'avant (+z), dans le repère de la main */
 const YEUX={roi:[.036,.186,.1,.014,0x50ff80],azgaroth:[.036,.2,.12,.014,0xffb020]};
-const ARMES={heros:()=>[box(.1,.05,.06,0x5a6070,0,0,.02),...[-1,0,1].flatMap(i=>[pc(new THREE.ConeGeometry(.013,.4,4),0xb8c4d6,i*.03,-.02,.24,1.6,0,0),box(.02,.02,.08,0x3a3e48,i*.03,-.01,.05)])],
+const ARMES={
  roi:s=>s<0?[pc(new THREE.ConeGeometry(.1,1.5,4),0xa8b0c0,0,0,.98,1.571,0,0,1,1,.2),box(.4,.05,.06,0xa08848,0,0,.2),cyl(.024,.024,.36,0x2a1a10,0,0,0,1.57),sph(.042,0xa08848,0,0,-.2)]:null,
  garde:s=>s<0?[pc(new THREE.ConeGeometry(.075,1.3,4),0xc4ccda,0,0,.86,1.571,0,0,1,1,.2),box(.32,.045,.05,0x8a93a6,0,0,.19),cyl(.022,.022,.32,0x2a1a10,0,0,0,1.57),sph(.036,0x8a93a6,0,0,-.18)]:null,
  azgaroth:s=>s<0?[pc(new THREE.ConeGeometry(.16,1.75,4),0x2a2024,0,0,1.12,1.571,0,0,1,1,.22),box(.5,.09,.09,0x3a3034,0,0,.24),cyl(.03,.03,.42,0x1a1010,0,0,0,1.57)]:null};
-W.kill=a=>{a.mats.forEach(m=>m.dispose());a.mesh.skeleton.dispose()};
+W.kill=a=>{a.mats.forEach(m=>m.dispose());a.eqg?.forEach(g=>g.dispose());a.mesh.skeleton.dispose()};
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
 W.anim=(a,dt,mv,t)=>{a.ph+=dt*(mv?3.6+mv*1.35:1.6);a.k=lerp(a.k||0,mv>0?1:0,1-Math.pow(.0005,dt));const k=a.k,p=a.ph;a.atk=Math.max(0,a.atk-dt/(a.atkT||.35));a.cast=Math.max(0,a.cast-dt/.4);a.hit=Math.max(0,a.hit-dt*5);
  if(a.dead){a.dead+=dt;const q=ease(a.dead*2.4),d=a.side;if(a.bug){a.body.rotation.z=3*q*d;a.body.position.y=.62*q;for(const l of a.legs)l.rotation.z=-l.s*.9*q;return}
@@ -203,7 +203,7 @@ W.move=(L,o,dx,dz,r=.35)=>{const ok=(x,z)=>W.walk(L,x+r,z+r)&&W.walk(L,x-r,z+r)&
 W.los=(L,x,z,X,Z)=>{const d=Math.hypot(X-x,Z-z),n=Math.ceil(d/.7);for(let i=1;i<n;i++)if(!L.at(Math.floor(lerp(x,X,i/n)/CS),Math.floor(lerp(z,Z,i/n)/CS)))return false;return true};
 /* passage à pied : ni eau, ni lave, ni gros obstacle */
 W.clear=(L,x,z,X,Z)=>{const n=Math.ceil(Math.hypot(X-x,Z-z)/.5);for(let i=1;i<=n;i++){const k=Math.floor(lerp(z,Z,i/n)/CS)*L.N+Math.floor(lerp(x,X,i/n)/CS);if(L.g[k]!==1||L.blk[k])return false}return true};
-W.show=L=>{if(W.cur)W.scene.remove(W.cur.group);W.cur=L;W.scene.add(L.group);const t=TH[L.th];W.scene.background.set(t.fog).convertSRGBToLinear();W.scene.fog.color.copy(W.scene.background);W.hemi.intensity=t.hemi;W.hemi.color.set(t.sky);W.moon.intensity=t.moon;W.moon.color.set(t.sky);W.hero.intensity=L.th==='camp'?.55:t.ext?.8:1.2;W.scene.fog.near=t.fn||24;W.scene.fog.far=t.ff||40;W.nuit=0;for(const d of W.decals)d.visible=false;W.pa.n=W.pb.n=0;W.bolts.length=0};
+W.show=L=>{if(W.cur)W.scene.remove(W.cur.group);W.cur=L;W.scene.add(L.group);const t=TH[L.th];W.scene.background.set(t.fog).convertSRGBToLinear();W.scene.fog.color.copy(W.scene.background);W.hemi.intensity=t.hemi;W.hemi.color.set(t.sky);W.moon.intensity=t.moon;W.moon.color.set(t.sky);W.hero.intensity=L.th==='camp'?.55:L.ville?.75:t.ext?.8:1.2;W.scene.fog.near=t.fn||24;W.scene.fog.far=t.ff||40;W.nuit=0;for(const d of W.decals)d.visible=false;W.pa.n=W.pb.n=0;W.bolts.length=0};
 W.free=L=>{for(const h of L.herbe||[])h.m.dispose();const keep=new Set(Object.values(geoCache).flatMap(g=>g.isBufferGeometry?[g]:Object.values(g)));L.group.traverse(o=>{if(o.geometry&&!keep.has(o.geometry))o.geometry.dispose()})};
 
 /* ---- Particules, éclairs, marques au sol ---- */
