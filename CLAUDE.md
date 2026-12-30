@@ -82,3 +82,8 @@
 - corps.js s'applique à tout modèle avec `rig` : `mesure()` lit coude, poignet, main et pouce sur le maillage ; `ROLE` dit ce que chaque forme joue. Loups, araignées et scarabées gardent l'ancien `W.anim`.
 - Clavicules sans rotation de repos (sinon les épaules s'écrasent). Boucliers réduits et collés à l'avant-bras dans `prend()`.
 - `W.haut()` (world.js) : sur iPhone installé, l'image descend jusqu'au bas de l'écran. Boutons − et + supprimés, le zoom reste à deux doigts.
+
+## Bêtes articulées (30 déc., 19 h)
+- `betes.js` (après corps.js) remplace `W.anim`, `W.dort`, `G.vaque` pour loup, araignee(v), reine, scarabee, enfoui (`a.be` : 1 loup, 2 insecte).
+- Loup : squelette `OSL` et mouvements `MVL` dans `mouvb.js`, fabriqués par outils/mouvements/packb.py à partir du renard Mesh2Motion (CC0).
+- Insectes : `mesure()` trouve hanche, genou et pied de chaque patte sur le maillage ; pieds plantés dans le monde, deux groupes en alternance, cinématique inverse dans `patte()`. Le mimic garde l'ancien geste.
