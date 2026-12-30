@@ -37,7 +37,7 @@ A.lit=()=>{const X=A.x;if(!X||A.np)return;const mk=(ty,f,q)=>{const s=X.createBu
 const VENT={lande:.045,bourg:.035,cime:.085,foret:.03,palud:.03,marais:.03,sylve:.025,bastion:.06,safran:.05,camp:.03,sable:.02};
 A.pasSon=dt=>{const X=A.x;if(!X||!G.S)return;A.lit();const N=A.np,L=G.L,on=G.S.o.son&&!document.hidden&&G.mode==='jeu'&&L?1:0,n=X.currentTime,h=G.h;if(!L||!h)return;let f=0;for(const t of L.torches){const d=Math.hypot(t.x-h.x,t.z-h.z);if(d<7)f+=(1-d/7)*Math.sqrt(t.p)}
  const pl=L.th==='marais'||L.ciel&&L.ciel.pl?.06:0,va=(VENT[L.th]||0)*(.65+.35*Math.sin(n*.31)*Math.sin(n*.13+1));N.vent.g.setTargetAtTime(on*va,n,.6);N.vent.f.setTargetAtTime(380+190*Math.sin(n*.23)+90*Math.sin(n*.71),n,.5);N.pluie.g.setTargetAtTime(on*pl,n,1);N.feu.g.setTargetAtTime(on*Math.min(.09,f*.045),n,.25);
- if(!on)return;if(f>.15&&Math.random()<dt*7*Math.min(2,f))A.n(.02,rnd(2200,5200),900,rnd(.01,.045)*Math.min(1.5,f),'bandpass',2);if(W.U.uMou.value>.5&&!L.ext&&Math.random()<dt*.55){const q=rnd(900,1700);A.t(.09,q,q*1.5,rnd(.01,.03));A.t(.16,q*1.1,q*1.6,.008,'sine',.09)}};
+ if(!on)return;if(f>.15&&HAS()<dt*7*Math.min(2,f))A.n(.02,rnd(2200,5200),900,rnd(.01,.045)*Math.min(1.5,f),'bandpass',2);if(W.U.uMou.value>.5&&!L.ext&&HAS()<dt*.55){const q=rnd(900,1700);A.t(.09,q,q*1.5,rnd(.01,.03));A.t(.16,q*1.1,q*1.6,.008,'sine',.09)}};
 /* pas : un son à chaque foulée */
 const A0=W.anim;W.anim=(a,dt,mv,t)=>{const p=a.ph;A0(a,dt,mv,t);if(G.h&&a===G.h.a&&mv>0&&!a.dead&&Math.floor(p/3.1416)!==Math.floor(a.ph/3.1416))sfx('pas')};
 const D0=W.debPas;let te=0;W.debPas=(L,x,z,dt)=>{D0(L,x,z,dt);A.pasSon(dt);

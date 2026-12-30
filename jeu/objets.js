@@ -118,28 +118,28 @@ function finish(it){const neuf=!!it.b,b=famille(it),B=BA[b],k=ouvrage(it);if(neu
  else if(!['anneau','amulette'].includes(it.slot)){const m={torse:3,bouclier:2,casque:1.4,gants:1,bottes:1,ceinture:.8}[it.slot]*(neuf?B.d:1);it.def=Math.round((4+it.l*2.2)*m*q*(1+(it.st.defp||0)/100))}
  it.req=Math.max(1,it.l-3);if(!it.name)it.name=it.base;return it}
 const RN=[['Fléau','Serment','Morsure','Écho','Ruine','Voile','Griffe','Larme','Soupir','Colère','Épine','Cendre','Brume','Couronne','Marteau','Racine','Étreinte','Regard','Souffle','Agonie','Festin','Sentence','Braise','Tourment','Vestige','Hantise','Orage','Rancune','Silence','Traque','Augure','Vertige'],['du corbeau','des brumes','de l’exil','du loup','des morts','d’hiver','sans retour','du parjure','de la veuve','des abysses','du dernier roi','de minuit','du bourreau','des anciens','de sang','de la bête','du pèlerin','sans nom','de l’aube','des cendres','du gouffre','de la horde','du serpent','de l’orpheline','des trois lunes','du naufragé','de la fin','du menteur','des Veilleurs','de fer','de l’oubli','du sacre']];
-const aBase=(l,slot)=>{const w={arme:3,torse:1.1,casque:1.1,bouclier:1,gants:1,ceinture:1,bottes:1,anneau:.75,amulette:.55};if(!slot){let x=Math.random()*Object.values(w).reduce((a,b)=>a+b,0);for(const s in w){x-=w[s];if(x<=0){slot=s;break}}slot=slot||'arme'}const F=FAMS[slot];return slot==='arme'&&Math.random()<.14?'griffe':pick(F)};
+const aBase=(l,slot)=>{const w={arme:3,torse:1.1,casque:1.1,bouclier:1,gants:1,ceinture:1,bottes:1,anneau:.75,amulette:.55};if(!slot){let x=HAS()*Object.values(w).reduce((a,b)=>a+b,0);for(const s in w){x-=w[s];if(x<=0){slot=s;break}}slot=slot||'arme'}const F=FAMS[slot];return slot==='arme'&&HAS()<.14?'griffe':pick(F)};
 /* l'ouvrage suit le niveau du monstre, avec de la chance : on trouve encore des pièces simples en Enfer */
-const aOuv=l=>{let k=0;for(let i=1;i<4;i++)if(l>=RLV[i]&&Math.random()<Math.min(.85,.3+(l-RLV[i])*.045))k=i;return k};
+const aOuv=l=>{let k=0;for(let i=1;i<4;i++)if(l>=RLV[i]&&HAS()<Math.min(.85,.3+(l-RLV[i])*.045))k=i;return k};
 const vaut=(a,b)=>{const L=a[2],s=LET[BA[b].s];return L.includes(s)||s==='A'&&(L.includes('K')&&!WT[b].dist||L.includes('R')&&WT[b].dist)};
-function propriete(it,typ,pris){const C=AFX.filter(a=>(!typ||a[1]===typ)&&a[4]<=it.l&&!pris.has(a[0])&&vaut(a,it.b));if(!C.length)return null;let x=Math.random()*C.reduce((s,a)=>s+a[5],0),a=C[C.length-1];for(const c of C){x-=c[5];if(x<=0){a=c;break}}
- pris.add(a[0]);const S=STATS[a[0]];let t=TLV.filter(l=>it.l>=l).length-1;while(t>0&&Math.random()<.34)t--;if(a[6]){it.raw[a[0]]=S[1]+(it.l>40&&Math.random()<.2?1:0);return{a,t:2}}
+function propriete(it,typ,pris){const C=AFX.filter(a=>(!typ||a[1]===typ)&&a[4]<=it.l&&!pris.has(a[0])&&vaut(a,it.b));if(!C.length)return null;let x=HAS()*C.reduce((s,a)=>s+a[5],0),a=C[C.length-1];for(const c of C){x-=c[5];if(x<=0){a=c;break}}
+ pris.add(a[0]);const S=STATS[a[0]];let t=TLV.filter(l=>it.l>=l).length-1;while(t>0&&HAS()<.34)t--;if(a[6]){it.raw[a[0]]=S[1]+(it.l>40&&HAS()<.2?1:0);return{a,t:2}}
  const q=S[3]===1?[1,1,1,1.1,1.25,1.4][t]:TM[t];it.raw[a[0]]=Math.max(1,Math.round(rnd(S[1],S[2])*q));return{a,t}}
-function makeItem(l,rar,slot,b){l=Math.max(1,Math.round(l));const it={id:++_id,l,rar,raw:{},v:Math.floor(Math.random()*1e6)};
+function makeItem(l,rar,slot,b){l=Math.max(1,Math.round(l));const it={id:++_id,l,rar,raw:{},v:Math.floor(HAS()*1e6)};
  if(rar==='unique'){let C=UNIQUES.filter(u=>(!slot||BA[u[1]].s===slot)&&u[2]<=l+3);if(!C.length)C=UNIQUES.filter(u=>!slot||BA[u[1]].s===slot);
-  /* les plus puissants sont aussi les plus rares */let x=Math.random()*C.reduce((s,u)=>s+1/(1+u[2]*.02),0),u=C[0];for(const c of C){x-=1/(1+c[2]*.02);if(x<=0){u=c;break}}
+  /* les plus puissants sont aussi les plus rares */let x=HAS()*C.reduce((s,u)=>s+1/(1+u[2]*.02),0),u=C[0];for(const c of C){x-=1/(1+c[2]*.02);if(x<=0){u=c;break}}
   it.b=u[1];it.slot=BA[u[1]].s;it.name=u[0];it.raw={...u[3]};it.fl=u[4];it.k=3;for(const k in it.raw)if(it.raw[k]>3)it.raw[k]=Math.round(it.raw[k]*rnd(.8,1.15))}
  else if(rar==='ensemble'){let c=[];for(const s in SETS)for(const p in SETS[s].p)if((!slot||p===slot)&&SETS[s].lv<=l+3)c.push([s,p]);if(!c.length)for(const s in SETS)for(const p in SETS[s].p)if(!slot||p===slot)c.push([s,p]);const[s,p]=pick(c.length?c:[['ombre','arme']]),P=SETS[s].p[p];it.set=s;it.slot=p;it.b=P[2];it.name=P[0];it.raw={...P[1]};it.k=2;for(const k in it.raw)if(it.raw[k]>3)it.raw[k]=Math.round(it.raw[k]*rnd(.9,1.1))}
  else{if(rar==='normal'&&!slot)do b=aBase(l);while(['anneau','amulette'].includes(BA[b].s));it.b=b=b||aBase(l,slot);it.slot=BA[b].s;it.k=aOuv(l);const bij=it.slot==='anneau'||it.slot==='amulette';
   if(rar==='normal'&&bij)return makeItem(l,'magique',it.slot,b);
   const[nb,g]=nomBase(b,it.k),pris=new Set();
-  if(rar==='magique'){const r=Math.random();let P=r<.5?propriete(it,'p',pris):null,S=r>=.25?propriete(it,'s',pris):null;if(!P&&!S)P=propriete(it,null,pris);if(P&&P.a[1]==='s'){S=P;P=null}const n3=o=>o.a[3].split(',')[Math.min(2,o.t>>1)];
+  if(rar==='magique'){const r=HAS();let P=r<.5?propriete(it,'p',pris):null,S=r>=.25?propriete(it,'s',pris):null;if(!P&&!S)P=propriete(it,null,pris);if(P&&P.a[1]==='s'){S=P;P=null}const n3=o=>o.a[3].split(',')[Math.min(2,o.t>>1)];
    if(P){const e=accord(n3(P),g);it.name=nb+' '+e}else it.name=nb;if(S)it.name+=' '+n3(S)}
-  if(rar==='rare'){let p=0,s=0;const n=ri(3,6);for(let i=0;i<n;i++){const t=p>2?'s':s>2?'p':Math.random()<.5?'p':'s';if(propriete(it,t,pris))t==='p'?p++:s++}it.name=pick(RN[0])+' '+pick(RN[1]);if(l>=16&&Math.random()<.06)it.pw=pick(Object.keys(POU))}
+  if(rar==='rare'){let p=0,s=0;const n=ri(3,6);for(let i=0;i<n;i++){const t=p>2?'s':s>2?'p':HAS()<.5?'p':'s';if(propriete(it,t,pris))t==='p'?p++:s++}it.name=pick(RN[0])+' '+pick(RN[1]);if(l>=16&&HAS()<.06)it.pw=pick(Object.keys(POU))}
   /* compétence gravée dans l'objet de base */
-  if(GRAVE[b]&&Math.random()<(rar==='normal'?.16:.3)){const c=GRAVE[b].filter(k=>SKILLS[k].lv<=l+2);if(c.length)it.raw['s_'+pick(c)]=Math.min(3,1+(Math.random()<.3)+(l>25&&Math.random()<.3))}
-  if(rar==='normal'){const r=Math.random();if(r<.16)it.q='ab';else if(r>.84){it.q='ma';it.qm=ri(8,18)}}}
- if(it.q===undefined&&l>=12&&!it.set&&!['anneau','amulette'].includes(it.slot)&&Math.random()<.05)it.q='et';
+  if(GRAVE[b]&&HAS()<(rar==='normal'?.16:.3)){const c=GRAVE[b].filter(k=>SKILLS[k].lv<=l+2);if(c.length)it.raw['s_'+pick(c)]=Math.min(3,1+(HAS()<.3)+(l>25&&HAS()<.3))}
+  if(rar==='normal'){const r=HAS();if(r<.16)it.q='ab';else if(r>.84){it.q='ma';it.qm=ri(8,18)}}}
+ if(it.q===undefined&&l>=12&&!it.set&&!['anneau','amulette'].includes(it.slot)&&HAS()<.05)it.q='et';
  if(it.b==='baton'){it.el=it.raw.feu||it.raw.s_feu||it.raw.s_meteore||it.raw.s_cadavre||it.raw.dfe||it.raw.kfe?'feu':it.raw.fou||it.raw.s_nova||it.raw.s_chaine||it.raw.s_foudre||it.raw.dfo||it.raw.kor?'foudre':it.raw.dfr||it.raw.gel?'froid':pick(['feu','foudre','froid'])}
  finish(it);if(rar==='normal'){const[nb,g]=nomBase(it.b,it.k);it.name=it.q==='ab'?nb+' '+accord('Usé/Usée',g):it.q==='ma'?nb+' de maître':it.q==='et'?nb+' '+accord('Spectral/Spectrale',g):nb}
  return chasses(it)}

@@ -64,3 +64,7 @@
 - Casques : taille, place et réduction de la tête dans `gestes.js` (tableau `q` des enfants de `a.head`) ; `TETE` (armes.js) ne sert qu'aux modèles de secours. Contrôle à l'œil : `vt.js t|o familles ouvrages`.
 - `tete.js` : sous un casque, tête nue prise au modèle de Nérine, foulard rouge dessiné dans la matière, capuche repliée au cou. Réglages des casques : `CASQ` (il passe avant ceux de gestes.js).
 - Téléphone : `DUR[0]` et `PALIER[0]` adoucis dans data.js (constante TEL). Couvercles de coffre : `W.doublure` (decor.js).
+
+### Cartes gardées et retour en arrière
+- `cartes.js` : graine par personnage et par lieu (`c.gr`), exploration (`c.vus`), derniers lieux gardés en mémoire (`G.gar`, 2 au téléphone, 5 sur ordinateur), passage `k:'retour'` à l'entrée. Tout le hasard du jeu passe par `HAS()` (data.js), jamais `Math.random()` : three.js s'en sert aussi et décalerait le dessin.
+- Tests : `vq2.js` (retour, mort, mémoire), `vq3.js` (même dessin). Sarcophage : `W.cuve` (confort.js), `vs2.js`.

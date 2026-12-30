@@ -1,6 +1,8 @@
 /* VALMORNE — données : objets, ensembles, compétences, monstres, zones. Tout l'équilibrage est ici. */
 'use strict';
-const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)], clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+/* le hasard du jeu, séparé de celui de three.js : cartes.js peut le rendre répétable */
+let HASF=Math.random;const HAS=()=>HASF();
+const rnd=(a=1,b)=>b===undefined?HAS()*a:a+HAS()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1)), pick=a=>a[Math.floor(HAS()*a.length)], clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 
 /* ---- Statistiques des objets : libellé, puis bornes [min,max] ; k = croît avec le niveau ---- */
 const STATS={
@@ -105,7 +107,7 @@ const mobHp=l=>20*Math.pow(1.135,l)*(1+RAMPE[0]*Math.max(0,Math.min(1,(l-3)/11))
 /* châsses : jusqu'à 6 sur les armes (selon la famille), les armures et les boucliers, 4 sur les casques, 2 sur gants, ceinture et bottes, 1 sur les bijoux */
 const CHFAM={griffe:3,dague:3,jet:2,epee:4,masse:5,hache:6,lance:6,faux:6,arc:6,baton:6,diademe:3,masque:3,targe:4,crane:4,grimoire:4,ecu:5,pavois:6},CHSLOT={arme:3,casque:4,torse:6,bouclier:4,gants:2,ceinture:2,bottes:2,anneau:1,amulette:1};
 const chMax=it=>CHFAM[famille(it)]||CHSLOT[it.slot]||0;
-function chasses(it){const m=Math.min(chMax(it),it.l<10?2:it.l<22?3:it.l<36?4:it.l<46?5:6);if(m&&it.ch===undefined){const b=it.slot==='anneau'||it.slot==='amulette',p=b?.16:it.rar==='normal'?.55:.4;it.ch=Math.random()<p?1+Math.floor(Math.pow(Math.random(),it.rar==='normal'?1.15:1.6)*m):0;if(it.ch)it.g=[]}return it}
+function chasses(it){const m=Math.min(chMax(it),it.l<10?2:it.l<22?3:it.l<36?4:it.l<46?5:6);if(m&&it.ch===undefined){const b=it.slot==='anneau'||it.slot==='amulette',p=b?.16:it.rar==='normal'?.55:.4;it.ch=HAS()<p?1+Math.floor(Math.pow(HAS(),it.rar==='normal'?1.15:1.6)*m):0;if(it.ch)it.g=[]}return it}
 const PIERRES={},RUNES=[];
 {const G=[['rubis','rubis','m','#e0342c',{feu:[7,14,24]},{vie:[5,10,16]},{rF:[10,18,30]}],['saphir','saphir','m','#3c6cf0',{ene:[2,5,9]},{mana:[4,8,14]},{rC:[10,18,30]}],['topaze','topaze','f','#f0b428',{fou:[7,14,24]},{mf:[6,12,22]},{rL:[10,18,30]}],['emeraude','émeraude','f','#2cc060',{crit:[2,4,7]},{dex:[2,5,9]},{rP:[10,18,30]}],['amethyste','améthyste','f','#a050e0',{ed:[8,15,26]},{esq:[1,3,5]},{defp:[12,25,45]}],['diamant','diamant','m','#e8f4ff',{ias:[4,8,14]},{ene:[3,6,10]},{rA:[4,7,12]}]];
  for(const[k,n,g,c,a,t,b]of G)for(let i=1;i<4;i++){const v=o=>Object.fromEntries(Object.entries(o).map(([q,l])=>[q,l[i-1]])),N=n[0].toUpperCase()+n.slice(1);PIERRES[k+i]={k:k+i,t:'gemme',q:i,fam:k,c,n:i===1?'Éclat d'+(/^[éa]/.test(n)?'’':'e ')+n:N+' '+(i===2?'taillé':'parfait')+(g==='f'?'e':''),lv:[1,12,26][i-1],arme:v(a),casque:v(t),corps:v(b)}}
@@ -170,11 +172,11 @@ const MOTS=[
  {id:'nord',n:'Vent du nord',s:['bottes'],r:['ulf','krah'],st:{ms:16,rC:30,esq:5}}];
 const motDe=it=>it&&it.ch&&it.g&&it.g.length===it.ch?MOTS.find(m=>m.s.includes(it.slot)&&m.r.length===it.ch&&m.r.every((k,i)=>it.g[i]===k)):null;
 /* pierre au hasard selon le niveau ; b = chance de rune */
-const tirePierre=(l,b=.3)=>{if(Math.random()<b){const c=Object.values(PIERRES).filter(p=>p.t==='rune'&&p.lv<=l+1);if(!c.length)return'rubis1';let w=c.map((p,i)=>Math.pow(.86,i)),x=Math.random()*w.reduce((a,q)=>a+q,0);for(let i=0;i<c.length;i++){x-=w[i];if(x<=0)return c[i].k}return c[0].k}const q=l>=30&&Math.random()<.2?3:l>=12&&Math.random()<.4?2:1;return pick(['rubis','saphir','topaze','emeraude','amethyste','diamant'])+q};
+const tirePierre=(l,b=.3)=>{if(HAS()<b){const c=Object.values(PIERRES).filter(p=>p.t==='rune'&&p.lv<=l+1);if(!c.length)return'rubis1';let w=c.map((p,i)=>Math.pow(.86,i)),x=HAS()*w.reduce((a,q)=>a+q,0);for(let i=0;i<c.length;i++){x-=w[i];if(x<=0)return c[i].k}return c[0].k}const q=l>=30&&HAS()<.2?3:l>=12&&HAS()<.4?2:1;return pick(['rubis','saphir','topaze','emeraude','amethyste','diamant'])+q};
 /* ================= CHARMES ================= */
 const CHST={vie:[4,9],mana:[3,7],rF:[4,9],rL:[4,9],rC:[4,9],rP:[4,9],rA:[2,4],mf:[4,9],ms:[2,4],crit:[1,2],ed:[4,9],feu:[4,10],fou:[4,10],gf:[10,25],dex:[1,3],esq:[1,2]};
 const CHN=['Dent de loup','Osselet gravé','Griffe séchée','Clou de cercueil','Plume de corbeau','Médaille usée','Mèche nouée','Écaille ternie'];
-function charme(l,b=0){const n=Math.random()<.3+b?2:1,ks=Object.keys(CHST).sort(()=>Math.random()-.5).slice(0,n),raw={},st={};for(const k of ks){raw[k]=ri(...CHST[k]);st[k]=scale(k,raw[k],l)}return{id:++_id,l,st,n:pick(CHN)+' '+PFX[ks[0]],i:ri(0,3),b:n>1}}
+function charme(l,b=0){const n=HAS()<.3+b?2:1,ks=Object.keys(CHST).sort(()=>HAS()-.5).slice(0,n),raw={},st={};for(const k of ks){raw[k]=ri(...CHST[k]);st[k]=scale(k,raw[k],l)}return{id:++_id,l,st,n:pick(CHN)+' '+PFX[ks[0]],i:ri(0,3),b:n>1}}
 const SACH=8,COFH=10; /* sac : 10 cases sur 8 ; chaque onglet du coffre : 10 sur 10 */
 const POCHE=c=>Math.min(10,4+Math.floor(c.lv/5)+(c.poche||0));
 /* ================= MERCENAIRES ================= */

@@ -13,12 +13,12 @@ G.coup=(m,mul=1,loin=0)=>{const h=G.h,d=G.d,s=d.s,w=d.wt,el=d.wel||'phys';let v=
  if(w===WT.faux&&!m.boss&&!m.el1&&m.hp<m.mx*.18){v=m.hp*4+1;G.text(m.x,m.a.h*m.s+.75,m.z,'fauché','#d0e0ff',.9);G.heal(d.hp*.01)}
  G.hurt(m,v,el,{melee:1,loin});if(m.dead||m.hid||m.inv)return;
  const f=(k,e,x)=>{if(s[k])G.hurt(m,s[k]*rnd(.8,1.2)*mul*(1+x/100)*(1+d.A.dex*.004),e,{dot:1})};f('dfe','feu',s.feu);if(!m.dead)f('dfo','foudre',s.fou);if(!m.dead&&s.dfr){f('dfr','froid',0);m.cold=Math.max(m.cold,.9)}if(!m.dead&&s.dpo){m.psn=3;m.pd=Math.max(m.pd||0,s.dpo*.6*(1+d.A.dex*.004))}if(m.dead)return;
- const R=k=>s[k]&&Math.random()*100<s[k],gros=m.boss||m.el1;
+ const R=k=>s[k]&&HAS()*100<s[k],gros=m.boss||m.el1;
  if(R('bro')){G.hurt(m,m.hp*(m.boss?.03:gros?.07:.2),'phys',{dot:1});G.text(m.x,m.a.h*m.s+.7,m.z,'broyé','#ffd0a0',.8);if(m.dead)return}
  if(R('sai')){m.sg=6;m.sgd=Math.max(m.sgd||0,v*.13)}if(R('etr')&&!m.boss)m.stag=Math.max(m.stag||0,m.el1?.5:1);if(R('ral'))m.cold=Math.max(m.cold,1.8);
  if(R('rec')&&!gros){const q=Math.hypot(m.x-h.x,m.z-h.z)||1;for(let i=0;i<4;i++)W.move(G.L,m,(m.x-h.x)/q*.45,(m.z-h.z)/q*.45,.3);m.stag=.25}if(R('peu')&&!gros)m.peur=G.t+2.4;
- if(PW('efro')){m.cold=2.2}if(PW('efeu')&&Math.random()<.3)G.L.zones.push({x:m.x,z:m.z,r:1.1,delay:0,dur:2,dps:v*.3,el:'feu',mine:1});if(PW('efou')&&Math.random()<.5){const n=G.near(4.5,m.x,m.z,q=>q===m);if(n){W.bolt(m.x,1,m.z,n.x,1,n.z,.03);G.hurt(n,v*.5,'foudre',{dot:1})}}
- if(PW('marq')&&Math.random()<.125){m.mq=G.t+7;m.mv_=Math.max(m.mv_||0,12);W.burst(m.x,1.6,m.z,'ombre',10,2,.4)}
+ if(PW('efro')){m.cold=2.2}if(PW('efeu')&&HAS()<.3)G.L.zones.push({x:m.x,z:m.z,r:1.1,delay:0,dur:2,dps:v*.3,el:'feu',mine:1});if(PW('efou')&&HAS()<.5){const n=G.near(4.5,m.x,m.z,q=>q===m);if(n){W.bolt(m.x,1,m.z,n.x,1,n.z,.03);G.hurt(n,v*.5,'foudre',{dot:1})}}
+ if(PW('marq')&&HAS()<.125){m.mq=G.t+7;m.mv_=Math.max(m.mv_||0,12);W.burst(m.x,1.6,m.z,'ombre',10,2,.4)}
  if(!(G.pcd>G.t))for(const[k,q]of[['pfeu','feu'],['pnov','nova'],['pcha','chaine'],['pmet','meteore'],['pmar','marque']])if(R(k)){G.pcd=G.t+.3;G.proc(q,m);break}};
 /* ---- Taillade : selon l'arme ---- */
 G.frappe=(nx,nz,D)=>{const h=G.h,d=G.d,L=G.L,w=d.wt,el=d.wel||'phys',geo=PW('geant'),R=w.r*(geo&&!w.dist?1.5:1);h.atk=.36/(d.ias*w.v);h.a.atkT=h.atk;h.a.atk=1;h.a.combo++;h.cp=(h.cp||0)+1;let mul=geo?1.2:1;if(w===WT.griffe&&h.cp%3===0)mul*=1.5;sfx('coup');if(PW('cinq')&&h.cp%5===0)G.plus(.08,()=>G.proc('nova'));
@@ -41,16 +41,16 @@ G.tombe=m=>{const d=G.d,s=d.s,h=G.h;if(s.vk)G.heal(s.vk);if(s.ek)h.mp=Math.min(d
  if(PW('peste')&&m.psn>0){const v=m.pd||0;W.burst(m.x,.8,m.z,'poison',26,5,.6);for(const q of G.L.mobs)if(!q.dead&&q!==m&&Math.hypot(q.x-m.x,q.z-m.z)<3.6){q.psn=3;q.pd=Math.max(q.pd||0,v)}}
  if(PW('givre')&&m.cold>0&&!(G.ecl>G.t+.35)){G.ecl=(G.ecl>G.t?G.ecl:G.t)+.05;G.boom(m.x,m.z,2.6,G.dmg('griffe')*.8+m.mx*.08,'froid')}};
 /* ---- Quand l'héroïne est touchée : blocage, ripostes, dernier souffle ---- */
-G.bloque=(el,src)=>{const d=G.d,h=G.h;if(el!=='phys'&&Math.random()<.5||Math.random()*100>=d.blo)return false;G.text(h.x,2.1,h.z,'bloqué','#ffe0a0',.8);W.burst(h.x+h.fx*.5,1.1,h.z+h.fz*.5,'or',8,3,.25);sfx('equip');if(PW('esqc'))h.ec=1;if(PW('orab')&&!(G.oc>G.t)){G.oc=G.t+.9;G.proc('nova')}return true};
-G.riposte=src=>{const s=G.d.s,h=G.h;if(G.rc>G.t)return;if(s.tnov&&Math.random()*100<s.tnov){G.rc=G.t+.6;G.proc('nova')}else if(s.tbon&&Math.random()*100<s.tbon){G.rc=G.t+.6;G.boom(h.x,h.z,3,G.dmg('griffe')*1.2/G.d.wt.f,'feu')}
+G.bloque=(el,src)=>{const d=G.d,h=G.h;if(el!=='phys'&&HAS()<.5||HAS()*100>=d.blo)return false;G.text(h.x,2.1,h.z,'bloqué','#ffe0a0',.8);W.burst(h.x+h.fx*.5,1.1,h.z+h.fz*.5,'or',8,3,.25);sfx('equip');if(PW('esqc'))h.ec=1;if(PW('orab')&&!(G.oc>G.t)){G.oc=G.t+.9;G.proc('nova')}return true};
+G.riposte=src=>{const s=G.d.s,h=G.h;if(G.rc>G.t)return;if(s.tnov&&HAS()*100<s.tnov){G.rc=G.t+.6;G.proc('nova')}else if(s.tbon&&HAS()*100<s.tbon){G.rc=G.t+.6;G.boom(h.x,h.z,3,G.dmg('griffe')*1.2/G.d.wt.f,'feu')}
  if(s.thorn&&PW('epia'))for(const m of G.L.mobs)if(m!==src&&!m.dead&&Math.hypot(m.x-h.x,m.z-h.z)<4)G.hurt(m,s.thorn,'phys',{dot:1})};
 G.souffle=()=>{if(!PW('secours')||G.sec>G.t)return false;G.sec=G.t+90;const h=G.h;h.hp=G.d.hp*.25;h.inv=1.6;G.boom(h.x,h.z,3.5,G.dmg('griffe'),'foudre');W.burst(h.x,1,h.z,'or',70,7,.8);UI.log('Un souffle te retient. (90 secondes)','#ffe0a0');sfx('niveau');return true};
 /* chaque instant */
 G.pouvoirs=(dt,mv)=>{const h=G.h,L=G.L,d=G.d;if(L.ret&&L.ret.length){const R=L.ret;L.ret=[];for(const r of R){r.t-=dt;if(r.t<=0)r.f();else L.ret.push(r)}}if(G.mode!=='jeu'||L===G.camp)return;
- if(PW('repos')){h.im=mv||h.atk>0?0:(h.im||0)+dt;if(h.im>.6&&h.hp<d.hp){G.heal(d.hp*.03*dt);if(Math.random()<dt*10)W.p(h.x+rnd(-.4,.4),.2,h.z+rnd(-.4,.4),0,1.2,0,.8,.2,...COL.poison,0,.6)}}
+ if(PW('repos')){h.im=mv||h.atk>0?0:(h.im||0)+dt;if(h.im>.6&&h.hp<d.hp){G.heal(d.hp*.03*dt);if(HAS()<dt*10)W.p(h.x+rnd(-.4,.4),.2,h.z+rnd(-.4,.4),0,1.2,0,.8,.2,...COL.poison,0,.6)}}
  if(PW('trace')&&mv){h.tra=(h.tra||0)-dt;if(h.tra<=0){h.tra=.24;L.zones.push({x:h.x,z:h.z,r:.9,delay:0,dur:2.2,dps:G.dmg('griffe','feu')/d.wt.f*.55,el:'feu',mine:1})}}
  if(h.danse>0&&PW('dansea'))for(const m of L.mobs)if(!m.dead&&!m.boss){const x=h.x-m.x,z=h.z-m.z,q=Math.hypot(x,z);if(q<6.5&&q>1.3)W.move(L,m,x/q*5*dt,z/q*5*dt,.3)}
- if(d.lu&&h.a.foreR&&Math.random()<dt*16){const v=(G._v=G._v||new THREE.Vector3()).set(0,-.3,rnd(.1,.7));h.a[d.wt===WT.arc?'foreL':'foreR'].localToWorld(v);W.p(v.x,v.y,v.z,0,.5,0,.4,.17,d.lu,d.lu.map(q=>q*.4),0,.7)}};
+ if(d.lu&&h.a.foreR&&HAS()<dt*16){const v=(G._v=G._v||new THREE.Vector3()).set(0,-.3,rnd(.1,.7));h.a[d.wt===WT.arc?'foreL':'foreR'].localToWorld(v);W.p(v.x,v.y,v.z,0,.5,0,.4,.17,d.lu,d.lu.map(q=>q*.4),0,.7)}};
 
 /* ================= APPARENCE ================= */
 /* image d'un objet : la forme éclairée est teintée matière par matière, puis usée */
