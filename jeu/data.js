@@ -67,7 +67,7 @@ const BOSS={
  hierophante:{n:'Le Hiérophante Noyé',t:'Voix du temple',f:'hiero',hp:56,d:2,v:2.6,r:10,s:1.7,shot:'foudre',mv:[['rayon',4,'foudre'],['saut',6],['appel',11,'spectre',3],['anneau',6,'froid',20]],res:{foudre:50}},
  azgaroth:{n:'Azgaroth, Cœur de Forge',t:'Seigneur de la fournaise',f:'azgaroth',hp:75,d:2.4,v:3,r:3.4,s:2.2,mv:[['meteores',5,'feu'],['rayon',6,'foudre'],['anneau',5,'feu',26],['frappe',3]],el:'feu',res:{feu:60}}
 };
-const ELITES={rapide:'Extra rapide',feu:'Ardent',foudre:'Foudroyant',froid:'Glacial',pierre:'Peau de pierre',vampire:'Vampirique',maudit:'Coup maudit'};
+const ELITES={rapide:'Extra rapide',feu:'Ardent',foudre:'Foudroyant',froid:'Glacial',pierre:'Peau de pierre',vampire:'Vampirique',maudit:'Coup maudit',saut:'Se téléporte',meneur:'Meneur',soigneur:'Soigneur'};
 const ENOM=[['Croc','Fiel','Os','Suie','Ronce','Plaie','Râle','Givre'],['-Noir',' le Muet',' l’Avide','-Fendu',' Sans-Nom',' le Tors','-Vif',' l’Aveugle']];
 
 /* ---- Zones ---- */
@@ -87,10 +87,14 @@ ZONES[8]={n:'Cime du Serment',e:['Le sommet enneigé'],th:'cime',m:['loupb','gel
 /* autels : un pouvoir pendant 30 secondes */
 const ALTARS={fureur:{n:'Autel de fureur',t:'Dégâts +60 %',c:0xff4020},hate:{n:'Autel de célérité',t:'Vitesse +40 %',c:0xffd040},egide:{n:'Autel d’égide',t:'Dégâts subis −50 %',c:0x60a0ff},fortune:{n:'Autel de fortune',t:'Meilleur butin, plus d’or',c:0x50e060},source:{n:'Autel de source',t:'Vie et essence se régénèrent vite',c:0xc070ff}};
 const MERC=l=>120+l*l*2+l*40; /* prix du mercenaire */
-const DUR=[{hp:1,d:1},{hp:2,d:1.8},{hp:3.4,d:2.45}]; /* dureté des monstres : Normal, Cauchemar, Enfer */
+/* paliers, d'après Diablo II : résistances −40 puis −100, expérience perdue à la mort, vol de vie et gel affaiblis, sorts plus chers, monstres plus vifs ; les dégâts montent plus vite que la vie */
+const PALIER=[{pen:0,xp:0,vol:1,gel:1,cout:1,cad:1,v:1,cote:0,reg:0,plus:3,xpm:.9},{pen:40,xp:.05,vol:.5,gel:.5,cout:1.15,cad:.88,v:1.06,cote:.45,reg:.01,plus:6,xpm:.75},{pen:100,xp:.1,vol:.33,gel:.25,cout:1.3,cad:.78,v:1.12,cote:.6,reg:.02,plus:8,xpm:.65}];
+const DUR=[{hp:1,d:1},{hp:2.5,d:2.4},{hp:3.6,d:2.4}]; /* dureté des monstres : Normal, Cauchemar, Enfer */
 const wpKey=(d,z,f)=>z>5?200+d*10+z:d*10+z*2+f; /* une balise par niveau : 10 par difficulté */
 const PARCH=l=>8+l*2;
 const DIFF=['Normal','Cauchemar','Enfer'];
+/* niveau des monstres : suit l'héroïne, entre le plancher de la région et son plafond */
+const niveauZone=(d,z,f,lv)=>{const b=areaLevel(d,z,f);return Math.min(62,b+Math.max(0,Math.min(PALIER[d].plus,lv+1-b)))};
 const areaLevel=(d,z,f)=>z===5?50:z>5?1+d*16+{6:0,9:3,7:6,10:9,8:12}[z]:Math.round(1+d*16+z*3+f*1.5);
 const mobHp=l=>20*Math.pow(1.135,l), mobDmg=l=>6*Math.pow(1.069,l), mobXp=l=>5*Math.pow(1.13,l), xpNeed=l=>Math.round(210*Math.pow(1.13,l)*(1+l*.02)), wDmg=l=>6*Math.pow(1.1,l);
 

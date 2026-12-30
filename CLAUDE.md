@@ -29,3 +29,9 @@
 - `beta_q` quêtes jouées à pied dans les 3 difficultés, `beta_g` grottes, `beta_m` tout est-il joignable, `beta_s` appuie partout au hasard, `beta_i` aucun objet perdu, `beta_c` contrats, terres maudites, trésors, boss, `beta_x` sorts, monstres, pouvoirs, `beta_r` fermer et rouvrir, `fuite` mémoire.
 - Grottes : `L.gq={g,t,fin}`, `G.grotteFait('g'|'t')`. Escaliers : `L.stairs.vise` (clic) ou arrêt de 0,8 s dessus.
 - Tout ce qui est animé et ajouté à `L.group` est libéré par `W.free` (squelettes compris).
+
+## Difficulté (d'après Diablo II)
+- `PALIER` dans data.js règle tout par difficulté : `pen` résistances −40/−100, `xp` perte à la mort 5/10 % (75 % rendus par la dépouille, `c.dep`), `vol`/`gel` affaiblis, `cout` des sorts, `cad`/`v` vivacité, `cote` contournement, `reg` régénération, `plus` plafond de niveau au-dessus du plancher (`niveauZone`), `xpm`. `DUR` : vie et dégâts.
+- Immunités : `m.imu`, une par espèce et par carte ; jamais sur une cible de quête ni un boss ; la Marque funeste ouvre une brèche (60 %).
+- Élites : `saut`, `meneur`, `soigneur` dans `G.pouvElite`. Un coup est plafonné à 40 % de la vie (65 % pour un boss).
+- Mesurer avec `K0=20 node botd1.js 31 ombre` puis `python3 bilan.py fichier`.

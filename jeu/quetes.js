@@ -60,7 +60,7 @@ G.peuple=(L,Z)=>{const c=G.c,Q=QUETES[L.z],R=L.rooms.filter(r=>r!==L.start),far=
  /* coffres : un sur quatre est piégé */
  let nc=L.ouv?0:ri(2,3);for(const r of far){if(!nc)break;const p=G.place(L,r,.9);if(!p)continue;nc--;G.poseCoffre(L,p[0],p[1],Math.random()<.27?pick(['feu','embuscade','venin','mimique']):'')}
  /* donjon : un coffre verrouillé dont un chef porte la clé, un monstre nommé, une rencontre */
- if(!L.ouv&&!L.ch){const r=far.find(r=>r.pc)||far[1],p=r&&G.place(L,r,.9),E=L.mobs.filter(m=>m.el1&&!m.qp);if(p&&E.length){const o=G.poseCoffre(L,p[0],p[1],'');o.cle=1;o.n='Coffre verrouillé';const m=pick(E);m.cle=1;L.cleN=m.n}if(L.f===0||Math.random()<.4){const r=far.find(r=>r!==L.end&&r.k!=='cour'&&r.w*r.h<60)||far[0];G.nomme(L,r)}}
+ if(!L.ouv&&!L.ch){const r=far.find(r=>r.pc)||far[1],p=r&&G.place(L,r,.9),E=L.mobs.filter(m=>m.el1&&!m.qp);if(p&&E.length){const o=G.poseCoffre(L,p[0],p[1],'');o.cle=1;o.n='Coffre verrouillé';const m=pick(E);m.cle=1;L.cleN=m.n;m.imu=0}if(L.f===0||Math.random()<.4){const r=far.find(r=>r!==L.end&&r.k!=='cour'&&r.w*r.h<60)||far[0];G.nomme(L,r)}}
  if(!L.ch&&!L.f&&Math.random()<(L.ouv?.6:.34)){const r=[...far].reverse().find(r=>r!==L.end&&!r.el&&(!L.ouv||['menhirs','convoi','etang','potence','ferme','hameau','cachee','sanct'].includes(r.k)));if(r)G.rencontre(L,r)}
  /* un événement au plus par niveau */
  if(L.ch)G.poseFleau(L,Z,far);
@@ -136,7 +136,7 @@ G.merc=(L,dt)=>{const s=G.mc;if(!s)return;const h=G.h,M=s.M,far=M.r;s.cd-=dt;s.s
  if(hd>16){s.x=h.x;s.z=h.z;W.burst(s.x,1,s.z,'foudre',14,3,.4)}
  else if(s.a.atk>.4)mv=0;else if(D>st||go&&far&&D>st-1&&!W.los(L,s.x,s.z,tx,tz)){mv=Math.min(7.5,G.d.ms*1.04);if(W.clear(L,s.x,s.z,tx,tz))W.move(L,s,x/D*mv*dt,z/D*mv*dt);else{if(!s.path||s.pc<G.t){s.pc=G.t+.5;const cx=Math.floor(tx/CS),cy=Math.floor(tz/CS);s.path=L.at(cx,cy)===1?W.flow(L,cx,cy,30):null}if(s.path){const[a,b]=G.down(L,s.path,s);fx=a;fz=b;W.move(L,s,a*mv*dt,b*mv*dt)}}}
  else if(go&&far&&D<3&&s.cd>.3){mv=4.5;W.move(L,s,-x/D*mv*dt,-z/D*mv*dt)}
- else if(go&&s.cd<=0){const base=mobHp(G.c.lv)*.17*M.d*s.S.d*G.d.em*(G.d.bf==='fureur'?1.4:1);
+ else if(go&&s.cd<=0){const base=mobHp(G.c.lv)*.17*M.d*s.S.d*G.d.em*(G.d.bf==='fureur'?1.4:1)*[1,1.5,2.2][L.d];
   if(M===MERCS.maelle){s.cd=.85;s.a.atkT=.5;s.a.atk=1;const tri=s.sl<=0;if(tri)s.sl=5;s.pend={t:.22,f:()=>{const ax=m.x-s.x,az=m.z-s.z,a0=Math.atan2(az,ax);for(const q of tri?[-.2,0,.2]:[0])L.shots.push({x:s.x,z:s.z,dx:Math.cos(a0+q),dz:Math.sin(a0+q),v:17,d:base,el:'phys',l:1,ami:1,hit:new Set()});sfx('coup')}}}
   else if(M===MERCS.corvin){s.cd=1.5;s.a.cast=1;s.pend={t:.2,f:()=>{if(m.dead)return;W.bolt(s.x,1.8,s.z,m.x,1,m.z,.035);W.light(m.x,1.5,m.z,lcol('foudre'),3,8);sfx('eclair');G.hurt(m,base*1.4,'foudre');let n=0;for(const q of L.mobs)if(q!==m&&!q.dead&&n<2&&Math.hypot(q.x-m.x,q.z-m.z)<4){n++;W.bolt(m.x,1,m.z,q.x,1,q.z,.02);G.hurt(q,base*.7,'foudre')}}}}
   else{s.cd=1.05;s.a.atkT=.6;s.a.atk=1;const big=s.sl<=0;s.pend={t:.26,f:()=>{if(big){s.sl=6;G.ring(m.x,m.z,3,'or',.4);W.burst(m.x,.3,m.z,'phys',26,6,.5);W.shake=Math.max(W.shake,.3);sfx('boum');for(const q of[...L.mobs])if(!q.dead&&Math.hypot(q.x-m.x,q.z-m.z)<3){G.hurt(q,base*1.3);if(!q.boss)q.stag=1}}else if(!m.dead){G.hurt(m,base);W.blood(m.x,1,m.z,6)}}}}}
