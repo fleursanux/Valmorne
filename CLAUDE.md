@@ -51,3 +51,7 @@
 - `coffret.js` : `c.cf` (contenu, recettes, braises), `c.cq['difficulté_acte']` = {i indice, p pièce, f finie}, `G.cfr(acte)` = rang 0 à 3. `RECETTES` : une par zone de quête, `m` reconnaît la mise, `f` fait le résultat. Une recette ne s'apprend que par `G.recetteQuete`.
 - `p_rois2*.js` : Ysmelda et Khar-Oum, fabriqués par `sculpt/boss2.py` (pivots `pv` des pattes, `pt` du torse).
 - Tests : `beta_k.js` (toutes les recettes, métier, braises, quête), `ve.js` (toutes les zones), `vr.js` (rois atteignables), `vm.js` (vieille sauvegarde), `vq.js` (les deux boss).
+
+### Encyclopédie
+- `outils/ency.js` fabrique `jeu/encyclopedie.html` en lisant les tableaux du jeu ; `deploie.sh` le relance à chaque mise en ligne. Les textes (trame, développement, historique des versions) sont écrits dans ce fichier : les compléter quand le jeu change. `outils/ency_img.js` refait les images `enc_*.jpg`.
+- `UI.ency` (histoire.js) l'ouvre par-dessus le jeu, depuis l'accueil et le menu.
