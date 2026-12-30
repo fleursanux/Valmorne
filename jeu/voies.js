@@ -44,10 +44,10 @@ Object.assign(SKILLS,{
 /* valeurs qui grandissent, rang par rang */
 {const F=Math.floor,D={
  griffe:{po:[0,0],por:2.1,pal:{5:'rend 4 essence par ennemi touché',10:'une chance sur cinq de frapper deux fois',20:'une chance sur trois de frapper deux fois'},pr:l=>({})},
- feu:{po:[0,0],por:7,pr:l=>({n:Math.min(11,5+F(l/3)),p:.95+Math.min(l,30)*.02}),af:[['n','Flammes'],['p','Portée',v=>Math.round(v*11)+' m']],pal:{5:'le sol brûle deux fois plus longtemps',10:'+25 % de dégâts aux ennemis déjà en feu',20:'une seconde vague suit la première'}},
+ feu:{po:[0,0],por:7,pr:l=>({n:Math.min(11,5+F(l/3)),p:.7+Math.min(l,30)*.008}),af:[['n','Flammes'],['p','Portée',v=>Math.round(v*11)+' m']],pal:{5:'le sol brûle deux fois plus longtemps',10:'+25 % de dégâts aux ennemis déjà en feu',20:'une seconde vague suit la première'}},
  braise:{po:[2,0],por:11,pr:l=>({r:1.7+l*.05,n:l>=20?3:l>=10?2:1}),af:[['r','Rayon'],['n','Boules']],pal:{5:'laisse une flaque de feu',10:'deux boules',20:'trois boules'}},
  cendres:{po:[1,1],pre:'feu',pr:l=>({})},
- cadavre:{po:[0,1],pre:'feu',por:9,pr:l=>({r:3+l*.06,n:2+F(l/5),q:l>=20?.4:.25}),af:[['r','Rayon'],['n','Cadavres à la fois']],pal:{10:'le sol prend feu',20:'jusqu’à 40 % de la vie du mort'}},
+ cadavre:{po:[0,1],pre:'feu',por:9,pr:l=>({r:3+l*.06,n:1+F(l/7),q:l>=20?.1:.05}),af:[['r','Rayon'],['n','Cadavres à la fois']],pal:{10:'le sol prend feu',20:'jusqu’à 10 % de la vie du mort'}},
  manteau:{po:[2,1],pre:'braise',pr:l=>({r:2.4+l*.06,t:16+l*.6}),af:[['r','Rayon'],['t','Durée','s']],pal:{10:'+15 à toutes les résistances tant qu’il dure',20:'+30 à toutes les résistances'}},
  mur:{po:[0,2],pre:'cadavre',por:8,pr:l=>({n:Math.min(15,5+F(l/2)),t:4+l*.15}),af:[['n','Largeur',v=>(v*1.2).toFixed(1).replace('.',',')+' m'],['t','Durée','s']],pal:{10:'ralentit ceux qui le traversent',20:'deux murs croisés'}},
  coeur:{po:[1,2],pre:'cendres',pr:l=>({}),pal:{10:'ignore 5 % des résistances ennemies',20:'ignore 10 % des résistances ennemies'}},

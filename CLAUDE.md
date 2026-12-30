@@ -55,3 +55,9 @@
 ### Encyclopédie
 - `outils/ency.js` fabrique `jeu/encyclopedie.html` en lisant les tableaux du jeu ; `deploie.sh` le relance à chaque mise en ligne. Les textes (trame, développement, historique des versions) sont écrits dans ce fichier : les compléter quand le jeu change. `outils/ency_img.js` refait les images `enc_*.jpg`.
 - `UI.ency` (histoire.js) l'ouvre par-dessus le jeu, depuis l'accueil et le menu.
+
+### Difficulté relevée (30 déc., après-midi)
+- Réglages dans data.js : `RAMPE` (vie et dégâts gagnés entre les niveaux 3 et 14), `DUR` (par difficulté), `PALIER` (`pot` recharge des potions, `sou` soin, `cri` éveil des voisins, `vis` tir anticipé, `stf` étourdissement espacé, `tete` part des ennemis qui ignorent le mercenaire, `saut` bondisseurs, `plus` plafond de niveau).
+- `durete.js` : gardes des élites, bonds, course, boss enragés, -30 % de dégâts subis pendant 2 s après un coup porté au contact.
+- `court.sh "niveau zoneDebut zoneFin robot voie"` : essais courts en parallèle (3 à la fois au plus). C'est Antoine qui juge la difficulté, pas les robots.
+- Fil des trois couronnes en tête du journal (histoire.js) et dans l'encyclopédie.

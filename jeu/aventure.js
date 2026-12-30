@@ -10,9 +10,9 @@ G.butinNomme=m=>{const D=m.nomme,r=Math.random();G.jet=m;G.drop(G.L,m.x+rnd(-.8,
 G.peuplerR=(L,Z,wp,ch)=>{const R=L.rooms,d=L.d,nu=ch&&ch.maux.includes('nuee')?1.5:1,L0=L.start,petit=Z.m.filter(q=>MOBS[q].hp<2.5);
  const bande=(r,n,k,o={})=>{const l=[];for(let i=0;i<n;i++){const p=G.spot(L,r);if(p&&!(L.wp&&Math.hypot(L.wp.x-p[0],L.wp.z-p[1])<5))l.push(G.spawn(i<n*.7?k:pick(o.m||Z.m),L,p[0],p[1]))}G.occupe(L,l,r.dort||.28);return l};
  let nom=R.find(r=>NOMMES[L.z]&&NOMMES[L.z].lieu.includes(r.k));
- for(const r of R){if(r===L0||r.k==='croix'||r.vide&&r!==nom)continue;const M=(r.mob||petit).filter(k=>Z.m.includes(k)),ks=M.length?M:petit,n=Math.round((ri(4,6)+(d>0))*nu);if(r===nom&&!ch){G.nomme(L,r);continue}if(r.surg&&Math.random()<.6)G.surg(L,r,'sol');else bande(r,n,pick(ks),{m:M.length?M:null});if(r.el&&(Math.random()<.75||ch))G.elite(L,r,pick(Z.m))}
+ for(const r of R){if(r===L0||r.k==='croix'||r.vide&&r!==nom)continue;const M=(r.mob||petit).filter(k=>Z.m.includes(k)),ks=M.length?M:petit,n=Math.round((ri(5,8)+d)*nu);if(r===nom&&!ch){G.nomme(L,r);continue}if(r.surg&&Math.random()<.6)G.surg(L,r,'sol');else bande(r,n,pick(ks),{m:M.length?M:null});if(r.el&&(Math.random()<.75||ch))G.elite(L,r,pick(Z.m))}
  /* des bandes en marche sur les terres, entre les lieux */
- const C=[];for(let y=5;y<L.N-7;y+=2)for(let x=5;x<L.N-7;x+=2)if(L.at(x,y)===1&&!L.ea[y*L.N+x]&&R.every(r=>Math.hypot(r.cx-x,r.cy-y)>(r===L0?13:8)))C.push([x,y]);C.sort(()=>Math.random()-.5);const B=[];for(const[x,y]of C){if(B.length>=Math.round(9*nu))break;if(B.some(b=>Math.hypot(b[0]-x,b[1]-y)<9))continue;B.push([x,y]);bande({x:x-2,y:y-2,w:5,h:5,cx:x,cy:y},Math.round(ri(3,5)*nu),pick(petit))}
+ const C=[];for(let y=5;y<L.N-7;y+=2)for(let x=5;x<L.N-7;x+=2)if(L.at(x,y)===1&&!L.ea[y*L.N+x]&&R.every(r=>Math.hypot(r.cx-x,r.cy-y)>(r===L0?13:8)))C.push([x,y]);C.sort(()=>Math.random()-.5);const B=[];for(const[x,y]of C){if(B.length>=Math.round(9*nu))break;if(B.some(b=>Math.hypot(b[0]-x,b[1]-y)<9))continue;B.push([x,y]);bande({x:x-2,y:y-2,w:5,h:5,cx:x,cy:y},Math.round((ri(4,6)+d*.5)*nu),pick(petit))}
  /* coffres promis par les lieux */
  for(const r of R)for(let i=0;i<(r.cof||0)+(r.or?1:0);i++){const p=G.place(L,r,.9);if(p)G.poseCoffre(L,p[0],p[1],Math.random()<.24?pick(['feu','embuscade','venin','mimique']):'',r.or&&!i)}
  /* carte au trésor : une croix quelque part, à l'écart */
