@@ -68,3 +68,7 @@
 ### Cartes gardées et retour en arrière
 - `cartes.js` : graine par personnage et par lieu (`c.gr`), exploration (`c.vus`), derniers lieux gardés en mémoire (`G.gar`, 2 au téléphone, 5 sur ordinateur), passage `k:'retour'` à l'entrée. Tout le hasard du jeu passe par `HAS()` (data.js), jamais `Math.random()` : three.js s'en sert aussi et décalerait le dessin.
 - Tests : `vq2.js` (retour, mort, mémoire), `vq3.js` (même dessin). Sarcophage : `W.cuve` (confort.js), `vs2.js`.
+
+## Mercenaire partout, menus rangés (30 déc.)
+- `mercenaire.js` : onglet PAN.merc utilisable hors ville (touche O), `G.majMerc` applique l'équipement tout de suite. ui.js : `F:'me'` dans le glisser-déposer. Au téléphone `UI.menu` n'affiche que 4 icônes + le bouton « plus » (`.mdr`).
+- cartes.js : un roi blessé garde ses blessures (`c.bl`, sauvegardé), même après la mort de l'héroïne.

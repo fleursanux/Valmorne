@@ -11,14 +11,14 @@ G.gar=[];
  let gr=0;let essai=0;const B0=W.build;W.build=(th,o)=>gr?graine(gr+101*essai++,()=>B0(th,o)):B0(th,o);const L0=W.level;W.level=(th,o)=>{essai=0;return gr?graine(gr,()=>L0(th,o)):L0(th,o)};const P0=G.peuple;G.peuple=(L,Z)=>gr?graine(gr+77,()=>P0(L,Z)):P0(L,Z);
  /* carte explorée : un bit par case */
  const code=L=>{const n=Math.ceil(L.seen.length/8),b=new Uint8Array(n);let k=0;for(let i=0;i<L.seen.length;i++)if(L.seen[i]){b[i>>3]|=1<<(i&7);k++}let s='';for(let i=0;i<n;i++)s+=String.fromCharCode(b[i]);return k>40?L.N+':'+btoa(s):null};
- const note=L=>{const c=G.c;if(!c||!L||L.ch||L.uber||L.cave||L.pers!==c)return;const s=code(L);if(!s)return;const k=cle(L.d,L.z,L.f),V=c.vus||(c.vus={});delete V[k];V[k]=s;const K=Object.keys(V);while(K.length>20)delete V[K.shift()]};
+ const note=L=>{const c=G.c;if(!c||!L||L.ch||L.uber||L.cave||L.pers!==c)return;const k=cle(L.d,L.z,L.f);if(L.f===1){/* un roi blessé le reste, même si le jeu est fermé */const m=L.mobs.find(m=>m.boss),R=c.bl||(c.bl={});if(m&&!m.dead&&m.hp<m.mx)R[k]=[Math.round(m.hp/m.mx*1000)/1000,m.phi||0];else delete R[k]}const s=code(L);if(!s)return;const V=c.vus||(c.vus={});delete V[k];V[k]=s;const K=Object.keys(V);while(K.length>20)delete V[K.shift()]};
  const lire=L=>{const s=(G.c.vus||{})[cle(L.d,L.z,L.f)];if(!s)return;const i=s.indexOf(':');if(+s.slice(0,i)!==L.N)return;try{const b=atob(s.slice(i+1));for(let j=0;j<L.seen.length;j++)if(b.charCodeAt(j>>3)>>(j&7)&1)L.seen[j]=1}catch(e){}};
  const S0=G.save;G.save=()=>{if(G.run&&G.mode==='jeu')note(G.run);return S0()};
  const vide=()=>{for(const L of G.gar.splice(0))G.jetteCarte(L)};
  /* quitter un lieu : on le garde de côté au lieu de l'effacer */
  const D0=G.dropRun;G.dropRun=()=>{let r=G.run;if(!r)return;if(r.parent){const P=r.parent;P.arr=r.retour;G.jetteCarte(r);G.run=r=P;if(W.cur===P){W.scene.remove(P.group);W.cur=null}}if(r.ch||r.uber||!G.c||r.pers!==G.c)return D0();note(r);if(W.cur===r){W.scene.remove(r.group);W.cur=null}r.tp=null;r.npcs=r.npcs.filter(n=>n.k!=='tp');r.shots.length=0;r.zones=r.zones.filter(z=>!z.mine&&!z.dps);G.c.tpo=0;r.quit=performance.now();G.run=null;G.gar=G.gar.filter(q=>q!==r);G.gar.push(r);while(G.gar.length>MAX)G.jetteCarte(G.gar.shift());G.campTp()};
  const T0=UI.title;UI.title=()=>{const r=T0();vide();return r};
- const DE=G.die;G.die=()=>{const L=G.L,h=G.h;DE();const c=G.c,P=L.parent||L;if(c.dep&&c.dep.d===P.d&&c.dep.z===P.z&&c.dep.f===P.f&&c.per){const q=L.parent?L.retour:h;c.dep.x=q.x;c.dep.y=q.z}for(const m of L.mobs){m.st=0;m.pend=m.dash=null;if(m.boss&&!m.dead){m.hp=m.mx;m.phi=0;m.dur=0;if(m.d0!==undefined)m.d=m.d0}}};
+ const DE=G.die;G.die=()=>{const L=G.L,h=G.h;DE();const c=G.c,P=L.parent||L;if(c.dep&&c.dep.d===P.d&&c.dep.z===P.z&&c.dep.f===P.f&&c.per){const q=L.parent?L.retour:h;c.dep.x=q.x;c.dep.y=q.z}for(const m of L.mobs){m.st=0;m.pend=m.dash=null;if(m.boss)m.dur=0}};
  /* une place libre à côté d'un point */
  const libre=(L,x,z,r=1.9)=>{for(const q of[r,r+.7,r+1.5])for(let i=0;i<12;i++){const a=1.5708+(i%2?-1:1)*Math.ceil(i/2)*.52,X=x+Math.cos(a)*q,Z=z+Math.sin(a)*q;if(W.walk(L,X+.35,Z)&&W.walk(L,X-.35,Z)&&W.walk(L,X,Z+.35)&&W.walk(L,X,Z-.35)&&W.clear(L,x,z,X,Z))return{x:X,z:Z}}return{x,z}};
  /* d'où l'on vient quand on suit le chemin normal */
@@ -36,7 +36,7 @@ G.gar=[];
   const mene=de&&(f===1&&V.z===z||ZONES[V.z]&&(ZONES[V.z].vers===z||ZONES[V.z].annexe===z));
   if(L){G.gar=G.gar.filter(q=>q!==L);G.run=L;for(const n of L.npcs)if(n.k==='suite'&&n.lib===false)n.lib=n.to[1]>5||c.prog>=n.to[0]*5+n.to[1];L.npcs=L.npcs.filter(n=>n.k!=='depouille');if(mene)retour(L,de);const n=L.npcs.find(n=>n.k==='retour'),p=arrivee(L,mene?null:de,wp)||(n?libre(L,n.x,n.z):{x:L.start.cx*CS+1,z:L.start.cy*CS+1});for(const m of L.mobs)if(!m.dead&&Math.hypot(m.x-p.x,m.z-p.z)>7)m.st=0;G.resume(p);G.mode='jeu';G.palier(L);UI.banner(L.name,(L.sub?L.sub+', ':'')+DIFF[d]);(c.vz||(c.vz={}))[d+'_'+z]=1;S0();return}
   const G1=c.gr||(c.gr={}),k=cle(d,z,f);gr=G1[k]||(G1[k]=1+Math.floor(vrai()*2e9));try{E0(d,z,f,wp,ch)}finally{gr=0}
-  L=G.L;L.pers=c;lire(L);graine(G1[k]+5,()=>retour(L,mene?de:null));const p=!mene&&de?arrivee(L,de,0):null;if(p){pose(L,p);G.h.inv=1.5}S0()};
+  L=G.L;L.pers=c;lire(L);{const b=(c.bl||{})[k],m=b&&L.mobs.find(m=>m.boss);if(m){m.hp=Math.max(1,m.mx*b[0]);m.phi=b[1]}}graine(G1[k]+5,()=>retour(L,mene?de:null));const p=!mene&&de?arrivee(L,de,0):null;if(p){pose(L,p);G.h.inv=1.5}S0()};
  const U0=UI.use;UI.use=n=>{if(n.k!=='retour')return U0(n);if(G.reste(n))return;UI.close();if(n.to){sfx('porte');return G.enter(...n.to,0)}G.c.vi=ACTEZ[G.L.z];G.goCamp();G.dropRun()};
  /* la dépouille est là où l'on est tombée */
  const A0=G.palier;G.palier=L=>{A0(L);const D=G.c&&G.c.dep,n=L.npcs.find(n=>n.k==='depouille');if(D&&n&&D.x!==undefined&&W.walk(L,D.x,D.y)){n.x=D.x;n.z=D.y;L.prop('cadavre',D.x,D.y,0)}}}

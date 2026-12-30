@@ -143,7 +143,7 @@ G.mercPas=(L,dt,s)=>{const h=G.h,M=s.M,far=M.r;s.cd-=dt;s.sl-=dt;s.hp=Math.min(s
   else{s.cd=1.05;s.a.atkT=.6;s.a.atk=1;const big=s.sl<=0;s.pend={t:.26,f:()=>{if(big){s.sl=6;G.ring(m.x,m.z,3,'or',.4);W.burst(m.x,.3,m.z,'phys',26,6,.5);W.shake=Math.max(W.shake,.3);sfx('boum');for(const q of[...L.mobs])if(!q.dead&&Math.hypot(q.x-m.x,q.z-m.z)<3){G.hurt(q,base*1.3);if(!q.boss)q.stag=1}}else if(!m.dead){G.hurt(m,base);W.blood(m.x,1,m.z,6)}}}}}
  if(s.pend){s.pend.t-=dt;if(s.pend.t<=0){const p=s.pend;s.pend=null;p.f()}}
  s.a.root.position.set(s.x,0,s.z);if(D>.4){const r=s.a.root.rotation,da=((Math.atan2(fx,fz)-r.y+Math.PI)%6.2832+6.2832)%6.2832-Math.PI;r.y+=da*Math.min(1,dt*10)}W.anim(s.a,dt,mv,G.t);
- if(s.hp<=0){G.c.mc=0;s.a.dead=.001;G.fall=G.fall||[];G.fall.push({a:s.a,t:4});G.mc=null;G.calc();UI.log(M.n+(M===MERCS.maelle?' est tombée':' est tombé')+'. Engage de nouveau en ville, contre un peu d’or.','#ff8a70');sfx('boss');G.save()}};
+ if(s.hp<=0){G.c.mc=0;s.a.dead=.001;G.fall=G.fall||[];G.fall.push({a:s.a,t:4});G.mc=null;G.calc();UI.log(M.n+(M===MERCS.maelle?' est tombée':' est tombé')+'. Engage quelqu’un depuis l’onglet Mercenaire, contre un peu d’or.','#ff8a70');sfx('boss');G.save()}};
 G.donne=(it,l)=>{const c=G.c,s=it.slot;if(!['arme','casque','torse'].includes(s)||c.lv<it.req)return;const o=c.me[s];c.inv.splice(c.inv.indexOf(it),1);if(o&&!G.put(o)){c.inv.push(it);return UI.log('Pas assez de place dans le sac.','#ff8a70')}c.me[s]=it;sfx('equip');G.save()};
 G.reprend=s=>{const c=G.c,i=c.me[s];if(i&&G.put(i)){delete c.me[s];sfx('clic');G.save()}else if(i)UI.log('Ton sac est plein.','#ff8a70')};
 
