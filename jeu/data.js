@@ -88,9 +88,11 @@ ZONES[8]={n:'Cime du Serment',e:['Le sommet enneigé'],th:'cime',m:['loupb','gel
 const ALTARS={fureur:{n:'Autel de fureur',t:'Dégâts +60 %',c:0xff4020},hate:{n:'Autel de célérité',t:'Vitesse +40 %',c:0xffd040},egide:{n:'Autel d’égide',t:'Dégâts subis −50 %',c:0x60a0ff},fortune:{n:'Autel de fortune',t:'Meilleur butin, plus d’or',c:0x50e060},source:{n:'Autel de source',t:'Vie et essence se régénèrent vite',c:0xc070ff}};
 const MERC=l=>120+l*l*2+l*40; /* prix du mercenaire */
 /* paliers, d'après Diablo II : résistances −40 puis −100, expérience perdue à la mort, vol de vie et gel affaiblis, sorts plus chers, monstres plus vifs ; les dégâts montent plus vite que la vie */
-const PALIER=[{pen:0,xp:0,vol:1,gel:1,cout:1,cad:1,v:1.12,cote:.3,reg:0,plus:10,xpm:.9,pot:5,sou:.17,cri:6.5,vis:.35,stf:.5,tete:.5,saut:.5},{pen:40,xp:.05,vol:.5,gel:.5,cout:1.15,cad:.88,v:1.22,cote:.45,reg:.01,plus:10,xpm:.75,pot:7,sou:.14,cri:8,vis:.65,stf:.9,tete:.65,saut:.7},{pen:100,xp:.1,vol:.33,gel:.25,cout:1.3,cad:.78,v:1.32,cote:.6,reg:.02,plus:10,xpm:.65,pot:9,sou:.12,cri:9.5,vis:.85,stf:1.4,tete:.8,saut:.9}];
+const PALIER=[{pen:0,xp:0,vol:1,gel:1,cout:1,cad:1,v:1.12,cote:.3,reg:0,plus:10,xpm:.9,pot:3.5,sou:.38,cri:6.5,vis:.35,stf:.5,tete:.5,saut:.5},{pen:40,xp:.05,vol:.5,gel:.5,cout:1.15,cad:.88,v:1.22,cote:.45,reg:.01,plus:10,xpm:.75,pot:5,sou:.34,cri:8,vis:.65,stf:.9,tete:.65,saut:.7},{pen:100,xp:.1,vol:.33,gel:.25,cout:1.3,cad:.78,v:1.32,cote:.6,reg:.02,plus:10,xpm:.65,pot:6.5,sou:.3,cri:9.5,vis:.85,stf:1.4,tete:.8,saut:.9}];
 const RAMPE=[3,2.2]; /* ce que les monstres gagnent en vie et en dégâts entre les niveaux 3 et 14, en plus de leur croissance normale */
 const DUR=[{hp:1.6,d:1.5},{hp:2.5,d:3},{hp:3.8,d:2.5}]; /* dureté des monstres : Normal, Cauchemar, Enfer */
+/* au téléphone on vise et on esquive moins bien : le mode Normal y est un peu plus doux */
+if(typeof TEL!=='undefined'&&TEL){DUR[0]={hp:1.3,d:1.15};Object.assign(PALIER[0],{saut:.3,vis:.2,v:1.05})}
 const wpKey=(d,z,f)=>z>10?1000+d*100+z:z>5?200+d*10+z:d*10+z*2+f; /* une balise par niveau : 10 par difficulté */
 const PARCH=l=>8+l*2;
 const DIFF=['Normal','Cauchemar','Enfer'];

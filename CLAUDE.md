@@ -62,3 +62,5 @@
 - `court.sh "niveau zoneDebut zoneFin robot voie"` : essais courts en parallèle (3 à la fois au plus). C'est Antoine qui juge la difficulté, pas les robots.
 - Fil des trois couronnes en tête du journal (histoire.js) et dans l'encyclopédie.
 - Casques : taille, place et réduction de la tête dans `gestes.js` (tableau `q` des enfants de `a.head`) ; `TETE` (armes.js) ne sert qu'aux modèles de secours. Contrôle à l'œil : `vt.js t|o familles ouvrages`.
+- `tete.js` : sous un casque, tête nue prise au modèle de Nérine, foulard rouge dessiné dans la matière, capuche repliée au cou. Réglages des casques : `CASQ` (il passe avant ceux de gestes.js).
+- Téléphone : `DUR[0]` et `PALIER[0]` adoucis dans data.js (constante TEL). Couvercles de coffre : `W.doublure` (decor.js).
