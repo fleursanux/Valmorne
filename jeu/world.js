@@ -14,7 +14,9 @@ W.init=cv=>{
  const m=W.moon=new THREE.SpotLight(0xb8c4e0,.9,40,.62,.9,1);m.castShadow=true;m.shadow.mapSize.set(1024,1024);m.shadow.camera.near=4;m.shadow.camera.far=34;m.shadow.bias=-.0015;m.shadow.radius=3;s.add(m,m.target);
  W.pool=[];for(let i=0;i<(UL?8:5);i++){const l=new THREE.PointLight(0xff8030,0,10,1.7);s.add(l);W.pool.push(l)}
  W.initFx();W.initPost();W.preload();W.quality=2};
-W.resize=()=>{const w=innerWidth,h=innerHeight;W.w=w;W.h=h;{const d=devicePixelRatio||1;W.r.setPixelRatio(W.quality>2?Math.min(Math.max(1.5,Math.min(d,2)),Math.sqrt(9.5e6/(w*h))):Math.min(d,[1,1.35,2][W.quality]))}W.r.setSize(w,h,false);W.cam.aspect=w/h;W.dist=w<h?37:h<500?29:22;W.cam.updateProjectionMatrix();W.sizePost()};
+/* iPhone, jeu installé : la page peut s'arrêter à la hauteur de l'encoche avant le bas de l'écran ; l'image, elle, va jusqu'au bout */
+W.haut=()=>{const d=screen.height-innerHeight,x=navigator.standalone&&innerHeight>innerWidth&&d>12&&d<90;document.documentElement.style.setProperty('--hh',x?screen.height+'px':'100%');return x?screen.height:innerHeight};
+W.resize=()=>{const w=innerWidth,h=W.haut();W.w=w;W.h=h;{const d=devicePixelRatio||1;W.r.setPixelRatio(W.quality>2?Math.min(Math.max(1.5,Math.min(d,2)),Math.sqrt(9.5e6/(w*h))):Math.min(d,[1,1.35,2][W.quality]))}W.r.setSize(w,h,false);W.cam.aspect=w/h;W.dist=w<h?37:h<500?29:22;W.cam.updateProjectionMatrix();W.sizePost()};
 W.setQuality=q=>{W.quality=q;W.r.shadowMap.enabled=q>0;W.moon.castShadow=q>0;W.hero.castShadow=q>2;{const z=q>2?4096:1024,m=W.moon.shadow;if(m.mapSize.x!==z){m.mapSize.set(z,z);if(m.map){m.map.dispose();m.map=null}}const h=W.hero.shadow;h.mapSize.set(1024,1024);h.bias=-.006;h.radius=2.5;h.camera.near=.25;h.camera.far=17}W.scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true});W.resize()};
 
 /* ---- Textures de pierre, dessinées par le code ---- */

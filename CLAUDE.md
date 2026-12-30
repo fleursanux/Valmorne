@@ -77,3 +77,8 @@
 - `corps.js` (après tete.js) : ajoute au squelette bassin, buste, clavicules, poignets, doigts, pouces, chevilles et 5 os de cape ; recalcule les poids de `heros` et `cape_heros` ; remplace `W.anim` pour l'héroïne (a.os). Les autres personnages gardent l'ancien `W.anim`.
 - `mouv.js` : mouvements enregistrés CC0 de github.com/scottpetrovic/mesh2motion-app, fabriqués par outils/mouvements (télécharger les .glb dans a/, `node dec.mjs` pour les décompresser, `python3 pack.py`). `e` = [début, impact, fin] de chaque coup.
 - `JEU` dans corps.js : repos, course et coups par famille d'arme. Armes tenues par `mainR/mainL` (creux `a.pg`), poing `poing()`. Deux griffes seulement sans bouclier.
+
+## Tous les personnages à forme humaine (30 déc., 18 h)
+- corps.js s'applique à tout modèle avec `rig` : `mesure()` lit coude, poignet, main et pouce sur le maillage ; `ROLE` dit ce que chaque forme joue. Loups, araignées et scarabées gardent l'ancien `W.anim`.
+- Clavicules sans rotation de repos (sinon les épaules s'écrasent). Boucliers réduits et collés à l'avant-bras dans `prend()`.
+- `W.haut()` (world.js) : sur iPhone installé, l'image descend jusqu'au bas de l'écran. Boutons − et + supprimés, le zoom reste à deux doigts.
