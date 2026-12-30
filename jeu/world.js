@@ -14,7 +14,7 @@ W.init=cv=>{
  const m=W.moon=new THREE.SpotLight(0xb8c4e0,.9,40,.62,.9,1);m.castShadow=true;m.shadow.mapSize.set(1024,1024);m.shadow.camera.near=4;m.shadow.camera.far=34;m.shadow.bias=-.0015;m.shadow.radius=3;s.add(m,m.target);
  W.pool=[];for(let i=0;i<(UL?8:5);i++){const l=new THREE.PointLight(0xff8030,0,10,1.7);s.add(l);W.pool.push(l)}
  W.initFx();W.initPost();W.preload();W.quality=2};
-W.resize=()=>{const w=innerWidth,h=innerHeight;W.w=w;W.h=h;{const d=devicePixelRatio||1;W.r.setPixelRatio(W.quality>2?Math.min(Math.max(1.5,Math.min(d,2)),Math.sqrt(9.5e6/(w*h))):Math.min(d,[1,1.35,2][W.quality]))}W.r.setSize(w,h,false);W.cam.aspect=w/h;W.dist=w<h?25:w/h>1.9&&h<500?19:22;W.cam.updateProjectionMatrix();W.sizePost()};
+W.resize=()=>{const w=innerWidth,h=innerHeight;W.w=w;W.h=h;{const d=devicePixelRatio||1;W.r.setPixelRatio(W.quality>2?Math.min(Math.max(1.5,Math.min(d,2)),Math.sqrt(9.5e6/(w*h))):Math.min(d,[1,1.35,2][W.quality]))}W.r.setSize(w,h,false);W.cam.aspect=w/h;W.dist=w<h?37:h<500?29:22;W.cam.updateProjectionMatrix();W.sizePost()};
 W.setQuality=q=>{W.quality=q;W.r.shadowMap.enabled=q>0;W.moon.castShadow=q>0;W.hero.castShadow=q>2;{const z=q>2?4096:1024,m=W.moon.shadow;if(m.mapSize.x!==z){m.mapSize.set(z,z);if(m.map){m.map.dispose();m.map=null}}const h=W.hero.shadow;h.mapSize.set(1024,1024);h.bias=-.006;h.radius=2.5;h.camera.near=.25;h.camera.far=17}W.scene.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true});W.resize()};
 
 /* ---- Textures de pierre, dessinées par le code ---- */
@@ -247,7 +247,7 @@ W.frame=(L,px,pz,dt,t)=>{W.uHe.value.set(px,.9,pz);
  W.pool.forEach((l,i)=>{const q=W.lights[i];if(q){l.position.set(q[0],q[1],q[2]);l.color.copy(q[3]);l.intensity=q[4]*1.5;l.distance=q[5]}else l.intensity=0});W.lights.length=0;
  if(L.lq&&L.th==='forge')L.lq.material.map.offset.set(t*.008,t*.005);
  if(W.quality>2){W.hero.position.set(px+.7,3.7,pz+.7);W.ambiance(L,px,pz,dt)}else W.hero.position.set(px,2.6,pz);W.moon.position.set(px-5,17,pz-3);W.moon.target.position.set(px,0,pz);
- W.look.lerp(new V3(px,.7,pz),1-Math.pow(.0006,dt));W.shake=Math.max(0,W.shake-dt*2.2);const s=W.shake*W.shake*.45,D=W.dist*(W.zoom||1);
+ W.look.lerp(new V3(px,.7,pz),1-Math.pow(.0006,dt));W.shake=Math.max(0,W.shake-dt*2.2);const s=W.shake*W.shake*.45,D=W.dist*(W.zoom||1);W.moon.angle=clamp(.62*D/24,.62,1.02);
  W.cam.position.set(W.look.x+D*.5+rnd(-s,s),W.look.y+D*.74+rnd(-s,s),W.look.z+D*.5+rnd(-s,s));W.cam.lookAt(W.look.x,W.look.y,W.look.z);
  if(TH[L.th].ext)W.meteo(L,px,pz,dt,t);{/* le ciel s'assombrit pendant une éclipse */const q=TH[L.th],n=W.nuit=lerp(W.nuit||0,L.eclipse?1:0,1-Math.pow(.3,dt));const ci=L.ciel||(L.th==='grotte'?W.C2:0)||(q.ext||L.th==='camp'||L.th==='trone'?W.C1:W.C0);W.moon.intensity=q.moon*(q.ext?1.22:1)*(1-.72*n)*ci.m+(L.fla||0);W.hemi.intensity=q.hemi*(q.ext?.42:.6)*(1-.6*n)*ci.h+(L.fla||0)*.25;if(W.scene.environment)W.envK=.35+.65*ci.h*(1-.6*n);if(n>.01)W.moon.color.set(q.sky).lerp(_rouge,n);else if(ci.c){W.moon.color.set(q.sky).lerp(ci.c,ci.k)}}
  W.updP(W.pa,dt);W.updP(W.pb,dt);W.updBolts(dt);W.debPas&&W.debPas(L,px,pz,dt);W.draw(t)};
