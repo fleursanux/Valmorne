@@ -72,3 +72,8 @@
 ## Mercenaire partout, menus rangés (30 déc.)
 - `mercenaire.js` : onglet PAN.merc utilisable hors ville (touche O), `G.majMerc` applique l'équipement tout de suite. ui.js : `F:'me'` dans le glisser-déposer. Au téléphone `UI.menu` n'affiche que 4 icônes + le bouton « plus » (`.mdr`).
 - cartes.js : un roi blessé garde ses blessures (`c.bl`, sauvegardé), même après la mort de l'héroïne.
+
+## Corps et mouvements de l'héroïne (30 déc., soir)
+- `corps.js` (après tete.js) : ajoute au squelette bassin, buste, clavicules, poignets, doigts, pouces, chevilles et 5 os de cape ; recalcule les poids de `heros` et `cape_heros` ; remplace `W.anim` pour l'héroïne (a.os). Les autres personnages gardent l'ancien `W.anim`.
+- `mouv.js` : mouvements enregistrés CC0 de github.com/scottpetrovic/mesh2motion-app, fabriqués par outils/mouvements (télécharger les .glb dans a/, `node dec.mjs` pour les décompresser, `python3 pack.py`). `e` = [début, impact, fin] de chaque coup.
+- `JEU` dans corps.js : repos, course et coups par famille d'arme. Armes tenues par `mainR/mainL` (creux `a.pg`), poing `poing()`. Deux griffes seulement sans bouclier.
