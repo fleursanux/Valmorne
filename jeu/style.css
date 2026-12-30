@@ -94,3 +94,5 @@ body.carte :is(#hud,#menu,#lieu,#cible,#journal,#manche,#annonce){visibility:hid
 @media(max-width:390px){.bg.rune{grid-template-columns:repeat(6,46px)}.bg.rune .bq{width:46px;height:46px}}
 /* téléphone couché : les objectifs passent à gauche, loin des boutons d'attaque */
 @media(max-height:520px) and (min-width:560px){.tac #lieu{right:auto;left:calc(14px + var(--sl));top:calc(62px + var(--st));text-align:left;font-size:13px;max-width:44vw}.tac #but{font-size:13.5px;margin-top:2px}.tac #journal{font-size:13px;bottom:calc(112px + var(--sb));max-width:40vw}}
+/* lisible aussi sur la neige */
+#journal,#lieu,#but{text-shadow:0 0 3px #000,0 0 3px #000,0 1px 5px #000,0 0 10px rgba(0,0,0,.75)}
