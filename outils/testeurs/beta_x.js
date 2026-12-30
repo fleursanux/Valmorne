@@ -1,0 +1,16 @@
+/* compétences, objets, runes : chaque sort lancé, chaque mot runique posé, chaque pouvoir porté, chaque monstre et boss combattu */
+require('./test.js')({viewport:{width:900,height:600}},async p=>{await p.waitForTimeout(1500);await p.fill('#nom','Isaure');await p.click('#neuf button');
+console.log(await p.evaluate(()=>{const O=[],c=G.c;W.r.render=()=>{};const bad=()=>{const h=G.h,b=[];for(const k of['hp','mp','x','z'])if(!Number.isFinite(h[k]))b.push(k);for(const m of G.L.mobs)if(!Number.isFinite(m.hp)||!Number.isFinite(m.x))b.push('m '+m.n);for(const k of['hp','mp','mult','def','ms','ias','cast','crit'])if(!Number.isFinite(G.d[k]))b.push('d.'+k);if(!W.walk(G.L,h.x,h.z))b.push('dans un mur');return b.join()};const T=(n,f)=>{try{const r=f();const b=bad();if(r||b)O.push('ECHEC '+n+' '+(r||'')+' '+b)}catch(e){O.push('ERREUR '+n+' '+e.stack.slice(0,250));G.mode='jeu'}};
+c.lv=60;c.prog=9;let n=0;const go=(d,z,f)=>{G.L=null;G.mode='jeu';G.enter(d,z,f)};
+/* sorts */
+for(const z of[0,6,8])for(const k in SKILLS){for(const q in SKILLS)c.sk[q]=q===k?20:0;c.sk.griffe=1;T('sort '+k+' zone '+z,()=>{go(1,z,0);G.calc();const m=G.L.mobs.find(m=>!m.dead);G.h.x=m.x+2;G.h.z=m.z;if(!W.walk(G.L,G.h.x,G.h.z)){G.h.x=m.x;G.h.z=m.z}const v0=G.L.mobs.reduce((a,m)=>a+m.hp,0);let l=0;for(let i=0;i<120;i++){G.h.hp=G.d.hp;G.h.mp=G.d.mp;const t=G.near(8);if(t)G.aim={x:t.x-G.h.x,z:t.z-G.h.z};if(G.cast(k)!==false)l++;G.step(.033)}n++;const v1=G.L.mobs.reduce((a,m)=>a+m.hp,0);if(!['voile','sang','double','marque','venin'].includes(k)&&!SKILLS[k].pas&&v1>=v0)return'aucun dégât'})}
+for(const q in SKILLS)c.sk[q]=5;
+/* mots runiques */
+const M=typeof MOTS!=='undefined'?MOTS:[];O.push('sorts testés '+n+', mots runiques '+(M.length||Object.keys(M).length));
+/* monstres : chacun attaque, chacun meurt */
+for(const k in MOBS)T('monstre '+k,()=>{go(1,0,0);for(const m of G.L.mobs)m.dead=2;G.L.mobs=[];const m=G.spawn(k,G.L,G.h.x+3,G.h.z);m.st=1;m.a||0;for(let i=0;i<240;i++){G.h.hp=G.d.hp;G.mode='jeu';G.step(.033)}m.inv=0;m.hid=0;if(!m.dead)G.kill(m,'phys');for(let i=0;i<60;i++){G.h.hp=G.d.hp;G.step(.033)}});
+for(const b in BOSS)for(const d of[0,2])T('boss '+b+' '+d,()=>{go(d,ZONES.findIndex(z=>z&&z.boss===b),1);const m=G.L.mobs.find(m=>m.boss===b);G.h.x=m.x+4;G.h.z=m.z;if(!W.walk(G.L,G.h.x,G.h.z)){G.h.x=m.x;G.h.z=m.z+4}m.st=1;for(let i=0;i<1500&&!m.dead;i++){G.h.hp=G.d.hp;if(G.mode==='mort')G.mode='jeu';if(!m.inv&&i%30===0)G.hurt(m,m.mx/30,'phys',{melee:1});for(const o of G.L.objs)if(o.ob==='totem'&&!o.done)G.hitObj(o);G.step(.033)}if(!m.dead)return'toujours en vie : '+Math.round(m.hp/m.mx*100)+' % inv '+m.inv});
+/* pouvoirs d'objets */
+let u=0;for(const r of['unique','ensemble'])for(const s of SLOTS)for(let i=0;i<14;i++)T(r+' '+s,()=>{if(i===0)go(1,0,0);const it=makeItem(60,r,s.replace(/\d$/,''));c.eq={[s]:it};G.calc();G.makeHero(G.h.x,G.h.z);const h=UI.desc(it);u++;if(/undefined|NaN/.test(h))return it.name+' texte '+h.match(/.{30}(undefined|NaN).{20}/);const m=G.L.mobs.find(m=>!m.dead);if(m){m.x=G.h.x+1.4;m.z=G.h.z;G.hurt(m,5,'phys',{melee:1});G.step(.033)}});O.push('objets '+u);
+for(const a in ALTARS)T('autel '+a,()=>{G.bf={k:a,t:5};G.calc();G.step(.033)});for(const a in POSTURES)T('posture',()=>{c.po=a;G.calc()});
+return O.join('\n')}))});

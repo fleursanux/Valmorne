@@ -23,3 +23,9 @@
 - `sculpt/decor3d.py` : 28 décors -> `p_decor1..4(_hd).js` (mêmes noms `d_…` et mêmes tailles que les anciens) ; `decor.js` donne la matière et remplace les pièces déjà posées. `W.matSeul` : maison avec sa propre matière (transparence devant l'héroïne).
 - `sculpt/betes.py` : loup, araignée, scarabée -> `p_betes(_hd).js` ; les variantes (cracheuse, Ysmelda, Khar-Oum) reprennent le modèle avec une teinte `co`.
 - Casques et grimoire : dans `armes3d.py`, posés par `gestes.js`.
+
+## Robots testeurs (outils/testeurs, à lancer depuis /home/claude)
+- `nuit.sh graine` : grande série (quêtes, grottes, sac, cartes, hasard ordinateur et téléphone), résultats dans /tmp/nuit_*.txt.
+- `beta_q` quêtes jouées à pied dans les 3 difficultés, `beta_g` grottes, `beta_m` tout est-il joignable, `beta_s` appuie partout au hasard, `beta_i` aucun objet perdu, `beta_c` contrats, terres maudites, trésors, boss, `beta_x` sorts, monstres, pouvoirs, `beta_r` fermer et rouvrir, `fuite` mémoire.
+- Grottes : `L.gq={g,t,fin}`, `G.grotteFait('g'|'t')`. Escaliers : `L.stairs.vise` (clic) ou arrêt de 0,8 s dessus.
+- Tout ce qui est animé et ajouté à `L.group` est libéré par `W.free` (squelettes compris).
