@@ -163,7 +163,7 @@ const MOTS=[
  {id:'nord',n:'Vent du nord',s:['bottes'],r:['ulf','krah'],st:{ms:16,rC:30,esq:5}}];
 const motDe=it=>it&&it.ch&&it.g&&it.g.length===it.ch?MOTS.find(m=>m.s.includes(it.slot)&&m.r.length===it.ch&&m.r.every((k,i)=>it.g[i]===k)):null;
 /* pierre au hasard selon le niveau ; b = chance de rune */
-const tirePierre=(l,b=.3)=>{if(Math.random()<b){const c=Object.values(PIERRES).filter(p=>p.t==='rune'&&p.lv<=l+1);let w=c.map((p,i)=>Math.pow(.86,i)),x=Math.random()*w.reduce((a,q)=>a+q,0);for(let i=0;i<c.length;i++){x-=w[i];if(x<=0)return c[i].k}return c[0].k}const q=l>=30&&Math.random()<.2?3:l>=12&&Math.random()<.4?2:1;return pick(['rubis','saphir','topaze','emeraude','amethyste','diamant'])+q};
+const tirePierre=(l,b=.3)=>{if(Math.random()<b){const c=Object.values(PIERRES).filter(p=>p.t==='rune'&&p.lv<=l+1);if(!c.length)return'rubis1';let w=c.map((p,i)=>Math.pow(.86,i)),x=Math.random()*w.reduce((a,q)=>a+q,0);for(let i=0;i<c.length;i++){x-=w[i];if(x<=0)return c[i].k}return c[0].k}const q=l>=30&&Math.random()<.2?3:l>=12&&Math.random()<.4?2:1;return pick(['rubis','saphir','topaze','emeraude','amethyste','diamant'])+q};
 /* ================= CHARMES ================= */
 const CHST={vie:[4,9],mana:[3,7],rF:[4,9],rL:[4,9],rC:[4,9],rP:[4,9],rA:[2,4],mf:[4,9],ms:[2,4],crit:[1,2],ed:[4,9],feu:[4,10],fou:[4,10],gf:[10,25],dex:[1,3],esq:[1,2]};
 const CHN=['Dent de loup','Osselet gravé','Griffe séchée','Clou de cercueil','Plume de corbeau','Médaille usée','Mèche nouée','Écaille ternie'];

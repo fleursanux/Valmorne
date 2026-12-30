@@ -29,7 +29,7 @@ G.allerVille=v=>{const c=G.c;if(G.run&&G.L===G.run&&!G.L.tp&&G.L.exit)G.dropRun(
 G.arrivee=v=>{const c=G.c,V=VILLES[v];if(c.va.includes(v))return;c.va.push(v);UI.banner('Acte '+ROM[v],V.n+' — '+V.a);UI.log(V.t,'#ffe0a0');sfx('serie');G.save()};
 /* construit la ville de l'acte ; une seule reste en mémoire */
 G.batir=v=>{if(G.camp&&G.camp.vi===v)return;const old=G.camp;if(old){if(W.cur===old){W.scene.remove(old.group);W.cur=null}for(const n of old.npcs)if(n.a)W.kill(n.a);W.free(old)}
- const V=VILLES[v],L=G.camp=v?W.build(V.th,{ville:V}):W.level('camp',{camp:1});L.d=0;L.vi=v;L.ville=1;L.name=V.n;L.seen.fill(1);
+ const V=VILLES[v],L=G.camp=v?W.build(V.th,{ville:V}):W.level('camp',{camp:1});L.d=0;L.l=1;L.vi=v;L.ville=1;L.name=V.n;L.seen.fill(1);
  if(v)AMENAGE[V.th](L,V);
  for(const[f,n,x,z,r,k,c]of V.P){const a=W.actor(f);if(c)for(const m of a.mats)m.color.multiply(new THREE.Color(...c));a.root.position.set(x,0,z);a.root.rotation.y=r;L.group.add(a.root);L.npcs.push({a,n,x,z,k,qui:V.qui[k]});W.solid(L,x,z,.5)}
  const O=V.O;L.outil('tableau',...O.contrats,.7);L.npcs.push({n:'Contrats',x:O.contrats[0],z:O.contrats[1],k:'contrats',o:1},{n:'Coffre',x:O.coffre[0],z:O.coffre[1],k:'coffre',o:1},{n:'Grande porte',x:O.portail[0],z:O.portail[1],k:'portail',o:1},{n:'Balise de la ville',x:L.wp.x,z:L.wp.z,k:'balise',o:1});G.habiter(L)};
