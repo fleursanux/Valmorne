@@ -56,7 +56,7 @@
    "fonction": "W.actor (frustumCulled=false)",
    "symptome": "Tous les personnages dessinés même hors champ, à l'écran et dans chaque ombre : jusqu'à 7,9 M de triangles par image.",
    "auto_fixable": true,
-   "correction": "Tri hors champ avec une sphère englobante large.",
+   "correction": "Tri hors champ des personnages, plantes et rochers, à l'écran et dans chaque ombre. Mesuré, ombres comprises : Cryptes 3,6 → 1,4 M ; Lande 5,1 → 1,7 M ; Cime 7,8 → 3,6 M ; Forge en Enfer 7,9 → 2,3 M. Image identique au pixel près.",
    "statut": "fait",
    "verification": "node outils/tests/essai.js jeu"
   },
