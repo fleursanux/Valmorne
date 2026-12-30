@@ -61,3 +61,4 @@
 - `durete.js` : gardes des élites, bonds, course, boss enragés, -30 % de dégâts subis pendant 2 s après un coup porté au contact.
 - `court.sh "niveau zoneDebut zoneFin robot voie"` : essais courts en parallèle (3 à la fois au plus). C'est Antoine qui juge la difficulté, pas les robots.
 - Fil des trois couronnes en tête du journal (histoire.js) et dans l'encyclopédie.
+- Casques : taille, place et réduction de la tête dans `gestes.js` (tableau `q` des enfants de `a.head`) ; `TETE` (armes.js) ne sert qu'aux modèles de secours. Contrôle à l'œil : `vt.js t|o familles ouvrages`.
