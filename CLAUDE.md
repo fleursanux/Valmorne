@@ -45,3 +45,9 @@
 - `demarre.js` : lancement et boucle, toujours en dernier.
 - Tailles : sac 10 × `SACH`, onglet de coffre 10 × `COFH`.
 - `vb.js` mesure les dégâts de chaque compétence aux rangs 1, 10 et 20 ; `vs.js` en fait une photo.
+
+### Actes allongés et Coffret
+- `actes.js` : 35 zones nouvelles (ids 11 à 45). `CHAINE[a]` donne les 9 zones d'un acte (10 étapes : le donjon du roi a deux étages) ; `cote:1` = donjon à l'écart. L'expérience (`mobXp`) a été divisée par 2,4 pour garder les mêmes niveaux aux mêmes endroits ; les dégâts des monstres montent de 35 % après l'acte I, car on trouve plus de butin.
+- `coffret.js` : `c.cf` (contenu, recettes, braises), `c.cq['difficulté_acte']` = {i indice, p pièce, f finie}, `G.cfr(acte)` = rang 0 à 3. `RECETTES` : une par zone de quête, `m` reconnaît la mise, `f` fait le résultat. Une recette ne s'apprend que par `G.recetteQuete`.
+- `p_rois2*.js` : Ysmelda et Khar-Oum, fabriqués par `sculpt/boss2.py` (pivots `pv` des pattes, `pt` du torse).
+- Tests : `beta_k.js` (toutes les recettes, métier, braises, quête), `ve.js` (toutes les zones), `vr.js` (rois atteignables), `vm.js` (vieille sauvegarde), `vq.js` (les deux boss).

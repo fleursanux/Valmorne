@@ -90,13 +90,13 @@ const MERC=l=>120+l*l*2+l*40; /* prix du mercenaire */
 /* paliers, d'après Diablo II : résistances −40 puis −100, expérience perdue à la mort, vol de vie et gel affaiblis, sorts plus chers, monstres plus vifs ; les dégâts montent plus vite que la vie */
 const PALIER=[{pen:0,xp:0,vol:1,gel:1,cout:1,cad:1,v:1,cote:0,reg:0,plus:3,xpm:.9},{pen:40,xp:.05,vol:.5,gel:.5,cout:1.15,cad:.88,v:1.06,cote:.45,reg:.01,plus:6,xpm:.75},{pen:100,xp:.1,vol:.33,gel:.25,cout:1.3,cad:.78,v:1.12,cote:.6,reg:.02,plus:8,xpm:.65}];
 const DUR=[{hp:1,d:1},{hp:2.5,d:2.4},{hp:3.6,d:2.4}]; /* dureté des monstres : Normal, Cauchemar, Enfer */
-const wpKey=(d,z,f)=>z>5?200+d*10+z:d*10+z*2+f; /* une balise par niveau : 10 par difficulté */
+const wpKey=(d,z,f)=>z>10?1000+d*100+z:z>5?200+d*10+z:d*10+z*2+f; /* une balise par niveau : 10 par difficulté */
 const PARCH=l=>8+l*2;
 const DIFF=['Normal','Cauchemar','Enfer'];
 /* niveau des monstres : suit l'héroïne, entre le plancher de la région et son plafond */
 const niveauZone=(d,z,f,lv)=>{const b=areaLevel(d,z,f);return Math.min(62,b+Math.max(0,Math.min(PALIER[d].plus,lv+1-b)))};
-const areaLevel=(d,z,f)=>z===5?50:z>5?1+d*16+{6:0,9:3,7:6,10:9,8:12}[z]:Math.round(1+d*16+z*3+f*1.5);
-const mobHp=l=>20*Math.pow(1.135,l), mobDmg=l=>6*Math.pow(1.069,l), mobXp=l=>5*Math.pow(1.13,l), xpNeed=l=>Math.round(210*Math.pow(1.13,l)*(1+l*.02)), wDmg=l=>6*Math.pow(1.1,l);
+const areaLevel=(d,z,f)=>z===5?50:z>10?Math.round(1+d*16+ZONES[z].a*3+.3+ZONES[z].r*.3):z>5?1+d*16+{6:0,9:3,7:6,10:9,8:12}[z]:Math.round(1+d*16+z*3+f*1.5);
+const mobHp=l=>20*Math.pow(1.135,l), mobDmg=l=>6*Math.pow(1.069,l)*(1+.35*Math.max(0,Math.min(1,(l-5)/12))), mobXp=l=>2.1*Math.pow(1.13,l), xpNeed=l=>Math.round(210*Math.pow(1.13,l)*(1+l*.02)), wDmg=l=>6*Math.pow(1.1,l);
 
 /* ================= PIERRES : gemmes, runes et combinaisons ================= */
 /* châsses : jusqu'à 6 sur les armes (selon la famille), les armures et les boucliers, 4 sur les casques, 2 sur gants, ceinture et bottes, 1 sur les bijoux */
@@ -228,5 +228,5 @@ const PRIME={pierre:'une rune ou une gemme rare',charme:'un charme puissant',obj
 /* ================= TITRES ================= */
 const TITRES=[
  ['veilleuse','la Veilleuse','Vaincs Azgaroth en Normal',c=>c.prog>=5],['rois','la Tueuse de rois','Vaincs Azgaroth en Cauchemar',c=>c.prog>=10],['indomptee','l’Indomptée','Vaincs Azgaroth en Enfer',c=>c.prog>=15],['reine',', Reine de Valmorne','Abats les Trois Couronnes',c=>c.uber>0],['immortelle','l’Immortelle','Finis l’Enfer en Extrême, avec une seule vie',c=>c.hc&&c.prog>=15],
- ['liberatrice','la Libératrice','Accomplis les dix quêtes du Normal',c=>ORDREQ.every(z=>c.q['0_'+z]?.e>=2)],['runiste','la Runiste','Réveille treize mots runiques différents',()=>G.S.mots.length>=13],['intouchable','l’Intouchable','Vaincs un boss sans subir un seul coup',c=>c.st.intact],['traqueuse','la Traqueuse','Abats dix Fléaux',c=>c.st.fleau>=10],['main','Main des Veilleurs','Remplis vingt-cinq contrats',c=>c.st.contrat>=25],['cartographe','la Cartographe','Remplis cinq carnets d’exploration',c=>c.carnet&&[6,0,9,1,7,2,10,3,8,4].filter(z=>{const C=c.carnet[z];return C&&G.carnetDe(z).every(q=>C[q[0]])}).length>=5],['secrets','aux Mille Secrets','Réunis toutes les pages d’histoire',()=>G.S.hist&&G.S.hist.length>=HIST.length],['faucheuse','la Faucheuse','Abats cinq mille ennemis',c=>c.kills>=5000],['eclipse','Fille de l’éclipse','Survis à dix éclipses',c=>c.st.eclipse>=10]];
+ ['liberatrice','la Libératrice','Accomplis toutes les quêtes du Normal',c=>ORDREQ.every(z=>!QUETES[z]||c.q['0_'+z]?.e>=2)],['runiste','la Runiste','Réveille treize mots runiques différents',()=>G.S.mots.length>=13],['intouchable','l’Intouchable','Vaincs un boss sans subir un seul coup',c=>c.st.intact],['traqueuse','la Traqueuse','Abats dix Fléaux',c=>c.st.fleau>=10],['main','Main des Veilleurs','Remplis vingt-cinq contrats',c=>c.st.contrat>=25],['cartographe','la Cartographe','Remplis cinq carnets d’exploration',c=>c.carnet&&[6,0,9,1,7,2,10,3,8,4].filter(z=>{const C=c.carnet[z];return C&&G.carnetDe(z).every(q=>C[q[0]])}).length>=5],['secrets','aux Mille Secrets','Réunis toutes les pages d’histoire',()=>G.S.hist&&G.S.hist.length>=HIST.length],['faucheuse','la Faucheuse','Abats cinq mille ennemis',c=>c.kills>=5000],['eclipse','Fille de l’éclipse','Survis à dix éclipses',c=>c.st.eclipse>=10]];
 const titre=c=>{const t=TITRES.find(t=>t[0]===c.tp);return t?(t[1][0]===','?t[1]:' '+t[1]):''};

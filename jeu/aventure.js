@@ -20,7 +20,7 @@ G.peuplerR=(L,Z,wp,ch)=>{const R=L.rooms,d=L.d,nu=ch&&ch.maux.includes('nuee')?1
 
 /* ================= Carnet d'exploration ================= */
 const DON=[['cle','Coffre verrouillé'],['secret','Salle secrète'],['puits','Puits de la cour'],['levier','Grille levée'],['b0','Balise du haut'],['b1','Balise du bas'],['boss','Maître des lieux']];
-G.carnetDe=z=>{const l=z>5?[['croix','Croisée des chemins'],...LIEUX[ZONES[z].th].map(k=>[k,LX[k][0]]),['fin','Entrée du souterrain'],['cave','Au fond de la grotte'],['tresor','Trésor enfoui']]:[...DON];l.push(['nomme',NOMMES[z].n]);return l};
+G.carnetDe=z=>{const l=z>10&&!TH0[ZONES[z].th].ext?[DON[0],DON[1],DON[2],DON[3],['b0','Balise'],['fin','Passage vers la suite']]:z>5?[['croix','Croisée des chemins'],...(ZONES[z].va&&ZONES[z].va.lieux||LIEUX[ZONES[z].th]).map(k=>[k,LX[k][0]]),['fin','Entrée du souterrain'],['cave','Au fond de la grotte'],['tresor','Trésor enfoui']]:[...DON];l.push(['nomme',NOMMES[z].n]);return l};
 G.carnetN=z=>{const c=G.c.carnet[z]||{},l=G.carnetDe(z);return[l.filter(q=>c[q[0]]).length,l.length]};
 G.note=(id,n)=>{const L=G.L,c=G.c;if(!L||L===G.camp||L.uber||L.z===undefined)return;const z=L.z,l=G.carnetDe(z),e=l.find(q=>q[0]===id);if(!e)return;const C=c.carnet[z]=c.carnet[z]||{};if(C[id])return;C[id]=1;const[a,b]=G.carnetN(z);UI.log((z>5&&id!=='nomme'?'Découvert : ':'Carnet : ')+e[1]+' ('+a+' sur '+b+').','#b8d8a0');G.xp(mobXp(L.l||1)*3);if(a===b){c.sp++;c.pts+=3;const o=Math.round((400+L.l*L.l*8));c.or+=o;const k=tirePierre(L.l+8,1);c.pi[k]=(c.pi[k]||0)+1;UI.banner(ZONES[z].n,'Entièrement explorée');UI.log('Carnet complet : 1 point de compétence, 3 points d’attribut, '+nf(o)+' or et '+PIERRES[k].n+'.','#ffe0a0');sfx('serie');G.calc()}G.save()};
 

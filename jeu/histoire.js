@@ -78,7 +78,7 @@ addEventListener('keydown',e=>{if(G.mode!=='recit')return;if(e.code==='Enter'||e
 G.histoirePas=()=>{const c=G.c,L=G.L;if(!c||!c.hi||G.mode!=='jeu'||!L||G.cine||UI.gc)return;const calme=L===G.camp||L.f===1&&L.mobs.every(m=>!m.boss||m.dead&&m.dt>3.5)&&!G.near(12);
  if(L!==G.camp&&!L.uber&&!L.cave&&!L.ch&&SEUIL[L.z]&&!c.hi['z'+L.z]){c.hi['z'+L.z]=1;UI.log(SEUIL[L.z],'#d8c8e8')}
  if(!calme||UI.l||UI.r||c.hand)return;const R=RECIT.find(r=>!c.hi[r[0]]&&r[4]&&r[4](c));if(R&&(L===G.camp||/^b|^ep/.test(R[0]))){UI.recit(R[0])}};
-{const M0=G.mig;G.mig=c=>{M0(c);if(!c.hi){c.hi={};if(c.prog>0||c.time>120){for(const r of RECIT)if(!r[4]||r[4](c))c.hi[r[0]]=1;for(let z=0;z<11;z++)if(c.prog>=(z>5?ZONES[z]&&ZONES[z].ap:z))c.hi['z'+z]=1;c.hinf=1}}};
+{const M0=G.mig;G.mig=c=>{M0(c);if(!c.hi){c.hi={};if(c.prog>0||c.time>120){for(const r of RECIT)if(!r[4]||r[4](c))c.hi[r[0]]=1;for(let z=0;z<11;z++)if(z!==5&&c.prog>=(z>5?ZONES[z]&&ZONES[z].ap:z))c.hi['z'+z]=1;c.hinf=1}}};
  const V0=G.pouvoirs;let t=0;G.pouvoirs=(dt,mv)=>{V0(dt,mv);t+=dt;if(t>1){t=0;G.histoirePas()}};
  const K0=G.kill;G.kill=(m,el)=>{const r=K0(m,el);if(m.boss&&DERNIER[m.boss]&&!G.L.uber)UI.log(DERNIER[m.boss],'#ffd8a0');return r};
  /* nouveau personnage : le prologue d'abord */
