@@ -1,0 +1,26 @@
+# À chaque modification du jeu : le lance dans un vrai navigateur, en version ordinateur et téléphone, et vérifie zones, panneaux, mémoire et sauvegarde.
+name: Vérifier le jeu
+on:
+  push:
+    branches: [main]
+    paths: ['jeu/**', 'outils/tests/**', '.github/workflows/verifier.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verifier
+  cancel-in-progress: true
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: node outils/tests/essai.js jeu | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: resultat, path: resultat.json, if-no-files-found: ignore }

@@ -1,0 +1,330 @@
+{
+ "projet": "Valmorne",
+ "date": "2026-12-30",
+ "stack": "three.js r128, JavaScript sans compilation",
+ "taches": [
+  {
+   "id": "V01",
+   "ordre": 1,
+   "categorie": "Sauvegarde",
+   "severite": "critique",
+   "score": {
+    "impact": 5,
+    "effort": 1,
+    "risque_regression": 1,
+    "priorite": 2.5
+   },
+   "fichier": "game.js",
+   "fonction": "G.load / G.save",
+   "symptome": "Une sauvegarde coupée (batterie, stockage plein) était remplacée par une partie vide : tout perdu.",
+   "auto_fixable": true,
+   "correction": "Copie de secours valmorne-1-b, version abîmée gardée à part, alerte si l'écriture échoue.",
+   "statut": "fait",
+   "verification": "node outils/tests/essai.js jeu"
+  },
+  {
+   "id": "V02",
+   "ordre": 2,
+   "categorie": "Rendu",
+   "severite": "critique",
+   "score": {
+    "impact": 5,
+    "effort": 1,
+    "risque_regression": 1,
+    "priorite": 2.5
+   },
+   "fichier": "secours.js",
+   "fonction": "webglcontextlost",
+   "symptome": "Si iOS coupe la 3D en arrière-plan, écran noir définitif.",
+   "auto_fixable": true,
+   "correction": "Sauvegarde puis relance automatique, bouton Reprendre si cela se répète.",
+   "statut": "fait",
+   "verification": "node outils/tests/essai.js jeu"
+  },
+  {
+   "id": "V03",
+   "ordre": 3,
+   "categorie": "Rendu",
+   "severite": "majeure",
+   "score": {
+    "impact": 5,
+    "effort": 1,
+    "risque_regression": 2,
+    "priorite": 1.67
+   },
+   "fichier": "world.js / secours.js",
+   "fonction": "W.actor (frustumCulled=false)",
+   "symptome": "Tous les personnages dessinés même hors champ, à l'écran et dans chaque ombre : jusqu'à 7,9 M de triangles par image.",
+   "auto_fixable": true,
+   "correction": "Tri hors champ avec une sphère englobante large.",
+   "statut": "fait",
+   "verification": "node outils/tests/essai.js jeu"
+  },
+  {
+   "id": "V04",
+   "ordre": 4,
+   "categorie": "Boucle de jeu",
+   "severite": "majeure",
+   "score": {
+    "impact": 4,
+    "effort": 1,
+    "risque_regression": 1,
+    "priorite": 2.0
+   },
+   "fichier": "demarre.js",
+   "fonction": "loop",
+   "symptome": "Une erreur répétée dans G.step figeait l'image sans explication.",
+   "auto_fixable": true,
+   "correction": "Erreur notée, retour en ville après 90 images en échec.",
+   "statut": "fait",
+   "verification": "node outils/tests/essai.js jeu"
+  },
+  {
+   "id": "V05",
+   "ordre": 5,
+   "categorie": "Rendu",
+   "severite": "moyenne",
+   "score": {
+    "impact": 4,
+    "effort": 1,
+    "risque_regression": 1,
+    "priorite": 2.0
+   },
+   "fichier": "demarre.js",
+   "fonction": "G.tick (raw>.034)",
+   "symptome": "À 30 images/s (économie d'énergie de l'iPhone), les graphismes baissaient tout seuls pour rien.",
+   "auto_fixable": true,
+   "correction": "Seuil porté à 45 ms.",
+   "statut": "fait",
+   "verification": "node outils/tests/essai.js jeu"
+  },
+  {
+   "id": "V06",
+   "ordre": 6,
+   "categorie": "Diagnostic",
+   "severite": "moyenne",
+   "score": {
+    "impact": 4,
+    "effort": 2,
+    "risque_regression": 1,
+    "priorite": 1.33
+   },
+   "fichier": "index.html",
+   "fonction": "ERR",
+   "symptome": "Aucune trace des erreurs chez le joueur.",
+   "auto_fixable": true,
+   "correction": "Journal local des 20 derniers incidents et bouton « Copier un rapport technique ».",
+   "statut": "fait",
+   "verification": "node outils/tests/essai.js jeu"
+  },
+  {
+   "id": "V07",
+   "ordre": 7,
+   "categorie": "Interface",
+   "severite": "moyenne",
+   "score": {
+    "impact": 3,
+    "effort": 1,
+    "risque_regression": 1,
+    "priorite": 1.5
+   },
+   "fichier": "style.css:111",
+   "fonction": "UI.balise (.duo)",
+   "symptome": "Sur ordinateur, les villes des actes II et IV sortaient du panneau des balises de 228 px.",
+   "auto_fixable": true,
+   "correction": "Règle réservée au grand panneau des compétences.",
+   "statut": "fait",
+   "verification": "node outils/tests/essai.js jeu"
+  },
+  {
+   "id": "V08",
+   "ordre": 8,
+   "categorie": "Interface",
+   "severite": "moyenne",
+   "score": {
+    "impact": 3,
+    "effort": 1,
+    "risque_regression": 1,
+    "priorite": 1.5
+   },
+   "fichier": "style.css",
+   "fonction": "UI.tabC",
+   "symptome": "Onglets du coffre larges de 12 à 28 px au téléphone, durs à toucher.",
+   "auto_fixable": true,
+   "correction": "42 px au moins, sur deux lignes si besoin.",
+   "statut": "fait",
+   "verification": "node outils/tests/essai.js jeu"
+  },
+  {
+   "id": "V09",
+   "ordre": 9,
+   "categorie": "Interface",
+   "severite": "mineure",
+   "score": {
+    "impact": 2,
+    "effort": 1,
+    "risque_regression": 1,
+    "priorite": 1.0
+   },
+   "fichier": "style.css",
+   "fonction": "UI.inv, compétences",
+   "symptome": "Sac trop large de 27 px sur tablette ; fiche de compétence trop large sur petit écran.",
+   "auto_fixable": true,
+   "correction": "Cases et colonnes adaptées à la largeur.",
+   "statut": "fait",
+   "verification": "node outils/tests/essai.js jeu"
+  },
+  {
+   "id": "V10",
+   "ordre": 10,
+   "categorie": "Code",
+   "severite": "mineure",
+   "score": {
+    "impact": 1,
+    "effort": 1,
+    "risque_regression": 1,
+    "priorite": 0.5
+   },
+   "fichier": "panneaux.js:28",
+   "fonction": "PAN.merc0",
+   "symptome": "Ancien panneau du mercenaire, plus utilisé.",
+   "auto_fixable": true,
+   "correction": "Supprimé.",
+   "statut": "fait",
+   "verification": "node outils/tests/essai.js jeu"
+  },
+  {
+   "id": "V11",
+   "ordre": 11,
+   "categorie": "Sauvegarde",
+   "severite": "mineure",
+   "score": {
+    "impact": 2,
+    "effort": 1,
+    "risque_regression": 1,
+    "priorite": 1.0
+   },
+   "fichier": "ui.js:195",
+   "fonction": "pagehide",
+   "symptome": "Jusqu'à 15 s de jeu perdues si l'application est fermée brusquement.",
+   "auto_fixable": true,
+   "correction": "Sauvegarde aussi à la fermeture.",
+   "statut": "fait",
+   "verification": "node outils/tests/essai.js jeu"
+  },
+  {
+   "id": "V12",
+   "ordre": 12,
+   "categorie": "Outils",
+   "severite": "moyenne",
+   "score": {
+    "impact": 4,
+    "effort": 2,
+    "risque_regression": 1,
+    "priorite": 1.33
+   },
+   "fichier": "outils/tests/essai.js",
+   "fonction": "-",
+   "symptome": "Aucun test lancé tout seul à chaque modification.",
+   "auto_fixable": true,
+   "correction": "Test complet en local et sur GitHub à chaque envoi.",
+   "statut": "fait",
+   "verification": "node outils/tests/essai.js jeu"
+  },
+  {
+   "id": "V13",
+   "ordre": 13,
+   "categorie": "Outils",
+   "severite": "mineure",
+   "score": {
+    "impact": 3,
+    "effort": 2,
+    "risque_regression": 1,
+    "priorite": 1.0
+   },
+   "fichier": "secours.js",
+   "fonction": "UI.debug",
+   "symptome": "Pas de panneau de réglage.",
+   "auto_fixable": true,
+   "correction": "Panneau caché : images/s, triangles, graine, zones de contact, vitesse, lumière.",
+   "statut": "fait",
+   "verification": "node outils/tests/essai.js jeu"
+  },
+  {
+   "id": "V14",
+   "ordre": 14,
+   "categorie": "Équilibrage",
+   "severite": "à juger",
+   "score": {
+    "impact": 4,
+    "effort": 2,
+    "risque_regression": 3,
+    "priorite": 0.8
+   },
+   "fichier": "data.js",
+   "fonction": "PALIER, RAMPE, TEL",
+   "symptome": "Difficulté du mode Normal, surtout au téléphone.",
+   "auto_fixable": false,
+   "correction": "À décider par Antoine après une vraie partie.",
+   "statut": "à valider",
+   "verification": "humaine"
+  },
+  {
+   "id": "V15",
+   "ordre": 15,
+   "categorie": "Game feel",
+   "severite": "à juger",
+   "score": {
+    "impact": 3,
+    "effort": 1,
+    "risque_regression": 2,
+    "priorite": 1.0
+   },
+   "fichier": "corps.js",
+   "fonction": "JEU, clamp de cadence",
+   "symptome": "Vitesse de course et rythme des coups avec les nouveaux mouvements.",
+   "auto_fixable": false,
+   "correction": "À décider par Antoine.",
+   "statut": "à valider",
+   "verification": "humaine"
+  },
+  {
+   "id": "V16",
+   "ordre": 16,
+   "categorie": "Rendu",
+   "severite": "à juger",
+   "score": {
+    "impact": 3,
+    "effort": 1,
+    "risque_regression": 2,
+    "priorite": 1.0
+   },
+   "fichier": "world.js",
+   "fonction": "W.setQuality",
+   "symptome": "Le tri hors champ libère de la puissance : on pourrait relever la qualité au téléphone.",
+   "auto_fixable": false,
+   "correction": "À essayer sur l'iPhone d'Antoine avant de choisir.",
+   "statut": "à valider",
+   "verification": "humaine"
+  },
+  {
+   "id": "V17",
+   "ordre": 17,
+   "categorie": "Rendu",
+   "severite": "à vérifier",
+   "score": {
+    "impact": 3,
+    "effort": 1,
+    "risque_regression": 1,
+    "priorite": 1.5
+   },
+   "fichier": "world.js",
+   "fonction": "W.haut",
+   "symptome": "Bande noire en bas de l'écran sur iPhone : correction posée, impossible à tester ici.",
+   "auto_fixable": false,
+   "correction": "Capture d'écran d'Antoine.",
+   "statut": "à valider",
+   "verification": "humaine"
+  }
+ ]
+}

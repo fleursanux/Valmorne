@@ -87,3 +87,8 @@
 - `betes.js` (après corps.js) remplace `W.anim`, `W.dort`, `G.vaque` pour loup, araignee(v), reine, scarabee, enfoui (`a.be` : 1 loup, 2 insecte).
 - Loup : squelette `OSL` et mouvements `MVL` dans `mouvb.js`, fabriqués par outils/mouvements/packb.py à partir du renard Mesh2Motion (CC0).
 - Insectes : `mesure()` trouve hanche, genou et pied de chaque patte sur le maillage ; pieds plantés dans le monde, deux groupes en alternance, cinématique inverse dans `patte()`. Le mimic garde l'ancien geste.
+
+## Audit du 30 décembre (soir)
+- `outils/tests/audit.md` et `improvements.json` : problèmes, priorités, état. `node outils/tests/essai.js jeu` avant chaque envoi (TOUT=1 : toutes les zones). GitHub le relance (« Vérifier le jeu »).
+- `secours.js` : `ERR()` note les incidents dans localStorage `valmorne-incidents` ; F8, ?debug ou 7 appuis sur « Menu » : panneau de réglage. Sauvegarde de secours : clé `valmorne-1-b`.
+- V14 à V17 attendent l'avis d'Antoine : ne pas les appliquer tout seul.
