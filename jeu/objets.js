@@ -39,7 +39,7 @@ Object.assign(STATS,{
  pfeu:['{} % de chances de lancer Sillage de feu en frappant',3,6],pnov:['{} % de chances de lancer Couronne d’orage en frappant',2,5],pcha:['{} % de chances de lancer Fouet d’éclair en frappant',3,6],pmet:['{} % de chances d’appeler une Pluie de cendres en frappant',1,3],pmar:['{} % de chances de maudire en frappant',2,5],
  tnov:['{} % de chances de lancer Couronne d’orage quand tu es touchée',4,9],tbon:['{} % de chances de lâcher une explosion quand tu es touchée',5,10]});
 STATS.per[0]='Tes tirs traversent {} ennemi de plus';
-{const S=['feu','cadavre','meteore','foudre','nova','chaine','bond','danse','double','marque'];for(const k of S)STATS['s_'+k]=['+{} à '+SKILLS[k].n,1,3]}
+{const S=['feu','cadavre','meteore','foudre','nova','chaine','bond','danse','double','marque','braise','mur','orbes','eruption','arc','mine','tempete','givre','eventail','nuage','moisson','crochet'];for(const k of S)STATS['s_'+k]=['+{} à '+SKILLS[k].n,1,3]}
 const VOST={feu:'kfe',orage:'kor',ombre:'kom'};
 /* ---- Propriétés magiques : [stat, préfixe ou suffixe, emplacements, trois noms du faible au fort, niveau, fréquence]
    emplacements : A arme (K au contact, R à distance), C casque, T torse, B bouclier, G gants, W ceinture, P bottes, N anneau, M amulette ---- */
@@ -57,7 +57,7 @@ const AFX=[
  ['ecl','s','K','de crépitement,de décharge,de surtension',10,3],['sk','p','M','Ancien/Ancienne,Ancien/Ancienne,Ancien/Ancienne',26,1,1],['pieges','s','GM','d’embuscade,d’embuscade,d’embuscade',20,1,1]];
 const LET={arme:'A',casque:'C',torse:'T',bouclier:'B',gants:'G',ceinture:'W',bottes:'P',anneau:'N',amulette:'M'};
 /* compétences gravées dans certaines familles, comme sur les vieux bâtons : elles donnent la compétence même sans y avoir mis un point */
-const GRAVE={griffe:['bond','danse','double'],dague:['bond','marque'],baton:['feu','cadavre','meteore','foudre','nova','chaine'],crane:['cadavre','marque','double'],grimoire:['feu','meteore','nova','chaine'],diademe:['feu','foudre','bond','marque'],bande:['foudre','nova','feu'],faux:['danse','cadavre'],masque:['double','marque','danse']};
+const GRAVE={griffe:['bond','danse','double','moisson'],dague:['bond','marque','eventail','nuage'],baton:['feu','cadavre','meteore','foudre','nova','chaine','braise','arc','mur','tempete'],crane:['cadavre','marque','double','nuage'],grimoire:['feu','meteore','nova','chaine','eruption','orbes'],diademe:['feu','foudre','bond','marque','arc','braise'],bande:['foudre','nova','feu','mine','givre'],faux:['danse','cadavre','moisson'],masque:['double','marque','danse','crochet']};
 /* ---- Pouvoirs : ils changent la façon de jouer ---- */
 const POU={
  feudos:'Sillage de feu part aussi dans ton dos',met2:'Pluie de cendres appelle quatre rochers de plus',novad:'Couronne d’orage frappe une seconde fois, un instant plus tard',chr:'Fouet d’éclair fait trois bonds de plus et peut revenir sur ses pas',bonde:'Pas de l’ombre laisse une explosion derrière toi',bondc:'Pas de l’ombre se recharge deux fois plus vite',dansea:'Danse des lames aspire les ennemis vers toi',cadv:'Déflagration te rend 3 % de ta vie par cadavre et recharge aussitôt',dbl:'Ton Double d’ombre ne disparaît plus et frappe deux fois plus fort',

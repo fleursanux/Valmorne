@@ -172,6 +172,7 @@ const tirePierre=(l,b=.3)=>{if(Math.random()<b){const c=Object.values(PIERRES).f
 const CHST={vie:[4,9],mana:[3,7],rF:[4,9],rL:[4,9],rC:[4,9],rP:[4,9],rA:[2,4],mf:[4,9],ms:[2,4],crit:[1,2],ed:[4,9],feu:[4,10],fou:[4,10],gf:[10,25],dex:[1,3],esq:[1,2]};
 const CHN=['Dent de loup','Osselet gravé','Griffe séchée','Clou de cercueil','Plume de corbeau','Médaille usée','Mèche nouée','Écaille ternie'];
 function charme(l,b=0){const n=Math.random()<.3+b?2:1,ks=Object.keys(CHST).sort(()=>Math.random()-.5).slice(0,n),raw={},st={};for(const k of ks){raw[k]=ri(...CHST[k]);st[k]=scale(k,raw[k],l)}return{id:++_id,l,st,n:pick(CHN)+' '+PFX[ks[0]],i:ri(0,3),b:n>1}}
+const SACH=8,COFH=10; /* sac : 10 cases sur 8 ; chaque onglet du coffre : 10 sur 10 */
 const POCHE=c=>Math.min(10,4+Math.floor(c.lv/5)+(c.poche||0));
 /* ================= MERCENAIRES ================= */
 const MERCS={aldric:{n:'Aldric',f:'garde',t:'Garde. Solide, il attire les coups et assomme les groupes.',hp:1,d:1,r:0,q:'« Trente ans de garde, une bonne lame, et plus personne à protéger. »'},

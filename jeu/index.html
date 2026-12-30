@@ -15,13 +15,14 @@
 </div>
 <div id="manche" hidden><i></i></div>
 <div id="gauche" class="pan" hidden></div><div id="droite" class="pan" hidden></div><div id="bulle" hidden></div><div id="jeter" hidden>Lâche ici pour jeter au sol</div><img id="tenu" alt="" hidden>
+<div id="recit" hidden></div>
 <main id="titre"><p id="charge">Valmorne s’éveille…</p></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* version ordinateur ou téléphone : seule la qualité change, le jeu est le même */
 const TEL=matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches;
 const HD=!TEL&&(()=>{try{const o=JSON.parse(localStorage['valmorne-1']).o;return !o.pc||o.q===3}catch(e){return true}})();
-const VERS={},FICH=(HD?['modeles_hd.js','m_decors_hd.js','m_heros_hd.js','m_roi_hd.js','m_azgaroth_hd.js','m_garde_hd.js','m_plus_hd.js','m_matieres_hd.js']:['modeles.js','m_decors.js','m_heros.js','m_roi.js','m_azgaroth.js','m_garde.js','m_plus.js','m_matieres.js']).concat('m_objets.js','m_villes.js','m_mondes.js','data.js','objets.js','son.js','world.js','dehors.js','regions.js','donjons.js','rendu.js','game.js','villes.js','armes.js','quetes.js','vie.js','aventure.js','maj.js','panneaux.js','chocs.js','perso.js','gestes.js','bruits.js','decor.js','ui.js');
+const VERS={},FICH=(HD?['modeles_hd.js','m_decors_hd.js','m_heros_hd.js','m_roi_hd.js','m_azgaroth_hd.js','m_garde_hd.js','m_plus_hd.js','m_matieres_hd.js']:['modeles.js','m_decors.js','m_heros.js','m_roi.js','m_azgaroth.js','m_garde.js','m_plus.js','m_matieres.js']).concat('m_objets.js','m_villes.js','m_mondes.js','data.js','voies.js','objets.js','son.js','world.js','dehors.js','regions.js','donjons.js','rendu.js','game.js','villes.js','armes.js','quetes.js','vie.js','aventure.js','maj.js','panneaux.js','chocs.js','perso.js','gestes.js','sorts.js','bruits.js','decor.js','ui.js','confort.js','arbre.js','histoire.js','demarre.js');
 {const c=document.getElementById('charge'),poids=HD?[19,25,32,40,47,54,67,79]:[18,25,32,40,48,56,68,76];
 self.PAS=i=>{c.textContent='Valmorne s’éveille… '+(i<8?poids[i]:90)+' %'};
 document.write(FICH.map((f,i)=>'<script src="'+f+(VERS[f]?'?v='+VERS[f]:'')+'"><\/script>'+(i<8?'<script>PAS('+i+')<\/script>':'')).join(''))}

@@ -35,3 +35,13 @@
 - Immunités : `m.imu`, une par espèce et par carte ; jamais sur une cible de quête ni un boss ; la Marque funeste ouvre une brèche (60 %).
 - Élites : `saut`, `meneur`, `soigneur` dans `G.pouvElite`. Un coup est plafonné à 40 % de la vie (65 % pour un boss).
 - Mesurer avec `K0=20 node botd1.js 31 ombre` puis `python3 bilan.py fichier`.
+
+
+## Ajouts du 30 décembre 2026
+- `voies.js` : les quatre arbres (49 compétences), valeurs par rang (`pr`), paliers (`pal`), place (`po`), prérequis (`pre`), portée au clic gauche (`por`). `sorts.js` : leurs effets (`SORTS`), projectiles `G.projet`, minuteries `G.sortsPas`, passifs ajoutés à `G.calc`.
+- `arbre.js` : écran des compétences, clic gauche au choix (`c.lmb`, `G.gauche`), touches modifiables (`ACT`, `G.S.o.tou`), volumes (`VOLS`, `G.S.o.v`), messages (`c.msg`).
+- `confort.js` : gué (`W.gue`, `L.wet` ; ces cases ont `L.g=1`), couvercles et râteliers animés, coffre à onglets (`G.cof`, `c.cof`, `G.S.ons`, `G.S.pi`, `G.S.chs`), cartes au trésor (`G.poseCroix`, flèche rouge).
+- `histoire.js` : récits (`RECIT`), paroles des gens (`DITS`), phrases d'entrée (`SEUIL`). Rien ne s'affiche quand `G.stop` est vrai (tests).
+- `demarre.js` : lancement et boucle, toujours en dernier.
+- Tailles : sac 10 × `SACH`, onglet de coffre 10 × `COFH`.
+- `vb.js` mesure les dégâts de chaque compétence aux rangs 1, 10 et 20 ; `vs.js` en fait une photo.
