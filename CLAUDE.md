@@ -96,3 +96,8 @@
 ## Passages et eau (31 déc.)
 - confort.js : `W.gue` rend toute l'eau des régions praticable (avant : 5 cases au plus, d'où des murs invisibles). `G.guide(L)` : flèche dorée le long du vrai chemin quand le carnet du lieu atteint 70 % (72 % des cases dans un souterrain).
 - Pour tester plusieurs graines, vider `G.run` ET `G.gar`, sinon la même carte est reprise.
+
+## soin.js (31 déc.)
+- En-tête collant de tous les panneaux (`.tete`) et onglets du journal ; quêtes finies repliées (`UI.qf`).
+- `W.mortFige(forme, 0-2)` : corps couché figé en maillage simple, remplace le décor « cadavre » quand le modèle est chargé.
+- Rochers bfal/bfalb refermés et lissés au premier `W.model`. tete.js : le masque ne garde que sa face avant.

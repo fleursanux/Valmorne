@@ -1,0 +1,32 @@
+/* VALMORNE — finitions : journal à onglets fixes, morts des champs de bataille en vrais personnages */
+'use strict';
+/* ---- Panneaux : l'en-tête (titre, croix, onglets du journal) reste en haut pendant qu'on fait défiler ---- */
+{const ONG=[['quetes','Quêtes'],['explo','Carnet'],['histoire','Histoire'],['carnet','Runes'],['bestiaire','Bestiaire']],JO=new Set(ONG.map(o=>o[0]));
+ for(const[k]of ONG)DO[k]=()=>{UI.l=k};DO.finies=()=>{UI.qf=!UI.qf};
+ const Q0=PAN.quetes;PAN.quetes=()=>Q0().replace(/<div class="act"><button data-do="explo">.*?<\/div>/,'').replace('<h3>Terminées</h3>','');
+ const tete=(p,l)=>{const h=p.querySelector('h2'),x=p.querySelector('.x');if(!h||!x||h.parentNode!==p)return;const d=document.createElement('div');d.className='tete';p.insertBefore(d,p.firstChild);d.append(x,h);
+  if(JO.has(l))d.insertAdjacentHTML('beforeend','<div class="onglets jo">'+ONG.map(([k,n])=>`<button data-do="${k}" class="${k===l?'sel':''}">${n}</button>`).join('')+'</div>')};
+ const R0=UI.refresh;let av=null;UI.refresh=()=>{R0();if(!G.c||G.mode==='title'||UI.dg&&UI.dg.on)return;const g=$('#gauche'),r=$('#droite');if(UI.l){const y=g.scrollTop;tete(g,UI.l);
+   if(UI.l==='quetes'){const F=[...g.querySelectorAll('.qj.e3')];if(F.length){const b=document.createElement('div');b.className='finies';b.innerHTML=`<button data-do="finies">${UI.qf?'Cacher':'Voir'} les quêtes terminées (${F.length})</button>`;g.append(b);for(const q of F)if(UI.qf)g.append(q);else q.remove()}}
+   g.scrollTop=av===UI.l?y:0}av=UI.l;if(UI.r)tete(r,0)}}
+/* ---- Les morts : un vrai corps d'ennemi couché, figé une fois pour toutes (aucun squelette à calculer) ---- */
+{const FO=['pillard','garde','gardien'],PO=['mortb','mortc','mortd'],C={},pret=f=>MODELS[f]&&MODELS[f].rig&&W.persoOk===1;
+ const fige=(f,j)=>{const K=f+j;if(C[K]!==undefined)return C[K];C[K]=null;try{const a=W.actor(f,0);W.anim(a,0,0,0);a.dead=.001;a.dk=PO[j];for(let i=0;i<80;i++)W.anim(a,.05,0,i*.05);a.root.position.set(0,0,0);a.root.rotation.set(0,0,0);a.root.updateMatrixWorld(true);
+   const m=a.mesh,g=m.geometry,sk=m.skeleton;sk.update();const P=g.attributes.position,N=g.attributes.normal,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight,n=P.count,p=new Float32Array(n*3),no=new Float32Array(n*3),v=new THREE.Vector3(),q=new THREE.Vector3(),t=new THREE.Vector3(),M=new THREE.Matrix4(),e=sk.boneMatrices;const sn=N.array instanceof Float32Array?1:127;
+   for(let i=0;i<n;i++){let x=0,y=0,z=0,X=0,Y=0,Z=0,S=0;for(let c=0;c<4;c++){const w=SW.array[i*SW.itemSize+c];if(!w)continue;S+=w;M.fromArray(e,SI.array[i*SI.itemSize+c]*16);v.set(P.getX(i),P.getY(i),P.getZ(i)).applyMatrix4(M);x+=v.x*w;y+=v.y*w;z+=v.z*w;q.set(N.getX(i)/sn,N.getY(i)/sn,N.getZ(i)/sn).transformDirection(M);X+=q.x*w;Y+=q.y*w;Z+=q.z*w}S=S||1;p[i*3]=x/S;p[i*3+1]=y/S;p[i*3+2]=z/S;t.set(X,Y,Z).normalize();no[i*3]=t.x;no[i*3+1]=t.y;no[i*3+2]=t.z}
+   let cx=0,cz=0,by=[];for(let i=0;i<n;i++){cx+=p[i*3];cz+=p[i*3+2];by.push(p[i*3+1])}by.sort((a,b)=>a-b);const lo=by[Math.floor(n*.03)];cx/=n;cz/=n;const s=a.root.scale.x>1.2?1/a.root.scale.x*1.1:1;for(let i=0;i<n;i++){p[i*3]=(p[i*3]-cx)*s;p[i*3+1]=(p[i*3+1]-lo)*s;p[i*3+2]=(p[i*3+2]-cz)*s}
+   const o=new THREE.BufferGeometry();for(const k in g.attributes)if(k!=='skinIndex'&&k!=='skinWeight')o.setAttribute(k,g.attributes[k]);o.setAttribute('position',new THREE.BufferAttribute(p,3));o.setAttribute('normal',new THREE.BufferAttribute(no,3));o.setIndex(g.index);o.computeBoundingSphere();
+   const mt=new THREE.MeshStandardMaterial({vertexColors:!!g.attributes.color,map:a.mats[0].map,normalMap:a.mats[0].normalMap,roughness:.95});mt.color.copy(a.mats[0].color).multiplyScalar(.62);C[K]=[o,mt];sk.dispose&&sk.dispose()}catch(er){W.err&&W.err(er);C[K]=null}return C[K]};W.mortFige=fige;
+ const O0=W.outils;W.outils=(L,c,camp)=>{const r=O0(L,c,camp),p0=L.prop;const f=(k,x,z,...R)=>{const m=p0(k,x,z,...R);if(k==='cadavre'){const h=Math.abs(Math.floor(x*13.7+z*7.3)),F=FO[h%3],j=(h>>2)%3;m.onBeforeRender=()=>{if(!pret(F))return;m.onBeforeRender=()=>{};setTimeout(()=>{const q=fige(F,j);if(q&&m.parent){m.geometry=q[0];m.material=q[1]}},0)}}return m};L.prop=f;return r}}
+/* ---- Rochers moussus : le modèle est ouvert en haut, avec des pointes ; on le referme, on l'arrondit et on l'enfonce dans le sol ---- */
+{const M0=W.model,FAIT={d_bfal:1,d_bfalb:1};
+ const ferme=g=>{const P=g.attributes.position,I=Array.from(g.index.array),E={},n=P.count;for(let i=0;i<I.length;i+=3)for(const[a,b]of[[0,1],[1,2],[2,0]]){const x=I[i+a],y=I[i+b],q=Math.min(x,y)+'_'+Math.max(x,y);E[q]=E[q]?0:[x,y]}
+  const B=Object.values(E).filter(e=>e&&P.getY(e[0])>1.5&&P.getY(e[1])>1.5);if(!B.length)return;
+  /* chaque ouverture reçoit un centre */
+  const V={};for(const[a,b]of B){(V[a]=V[a]||[]).push(b);(V[b]=V[b]||[]).push(a)}const vu={},C=[];for(const k in V){if(vu[k])continue;const l=[+k];vu[k]=1;for(let i=0;i<l.length;i++)for(const j of V[l[i]])if(!vu[j]){vu[j]=1;l.push(j)}C.push(l)}
+  const de={};C.forEach((l,i)=>l.forEach(v=>de[v]=n+i));for(const[a,b]of B)I.push(b,a,de[a]);
+  for(const k in g.attributes){const A=g.attributes[k],s=A.itemSize,T=new A.array.constructor((n+C.length)*s);T.set(A.array.subarray(0,n*s));C.forEach((l,i)=>{for(let c=0;c<s;c++){let q=0;for(const v of l)q+=A.array[v*s+c];T[(n+i)*s+c]=k==='position'||k==='normal'?q/l.length:A.array[l[0]*s+c]}});g.setAttribute(k,new THREE.BufferAttribute(T,s,A.normalized))}
+  g.setIndex(I);const Q=g.attributes.position,vo=Array.from({length:Q.count},()=>new Set());for(let i=0;i<I.length;i+=3)for(const[a,b]of[[0,1],[1,2],[2,0]]){vo[I[i+a]].add(I[i+b]);vo[I[i+b]].add(I[i+a])}
+  for(let t=0;t<9;t++){const N=[];for(let i=0;i<Q.count;i++){const y=Q.getY(i),w=clamp((y-1.1)/1.1,0,1)*.6;if(!w)continue;let a=0,b=0,c=0;for(const v of vo[i]){a+=Q.getX(v);b+=Q.getY(v);c+=Q.getZ(v)}const m=vo[i].size;N.push([i,lerp(Q.getX(i),a/m,w),lerp(y,b/m,w),lerp(Q.getZ(i),c/m,w)])}for(const q of N)Q.setXYZ(...q)}
+  for(let i=0;i<Q.count;i++)Q.setY(i,Q.getY(i)-.16);const NA=g.attributes.normal,no=new THREE.BufferGeometry();no.setAttribute('position',Q);no.setIndex(g.index);no.computeVertexNormals();const u=NA.array instanceof Float32Array?1:127,R=no.attributes.normal;for(let i=0;i<Q.count;i++)NA.setXYZ(i,R.getX(i)*u,R.getY(i)*u,R.getZ(i)*u);g.computeBoundingSphere();g.computeBoundingBox()};
+ W.model=k=>{const g=M0(k);if(FAIT[k]&&!g.userData.ferme){g.userData.ferme=1;try{ferme(g)}catch(e){W.err&&W.err(e)}}return g}}
