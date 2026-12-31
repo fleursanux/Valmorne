@@ -101,3 +101,6 @@
 - En-tête collant de tous les panneaux (`.tete`) et onglets du journal ; quêtes finies repliées (`UI.qf`).
 - `W.mortFige(forme, 0-2)` : corps couché figé en maillage simple, remplace le décor « cadavre » quand le modèle est chargé.
 - Rochers bfal/bfalb refermés et lissés au premier `W.model`. tete.js : le masque ne garde que sa face avant.
+- `W.trou(s,'999.')` : décor plein, sans ajour (tout sauf feuillages et murs de souterrain) ; silhouette de l'héroïne dans soin.js (renderOrder 5, héroïne 6).
+- `UI.at` = place du dernier marchand visité : `UI.open` et les onglets du journal le remettent à null, sinon la boucle ferme « carnet » dès qu'on est loin d'Aubin.
+- photo.js : Menu > « Photo ou vidéo pour Claude ». Les fenêtres HTML sont redessinées par SVG foreignObject ; envoi par partage (téléphone) ou presse-papiers (ordinateur). Rien ne part tout seul.

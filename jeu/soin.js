@@ -2,7 +2,7 @@
 'use strict';
 /* ---- Panneaux : l'en-tête (titre, croix, onglets du journal) reste en haut pendant qu'on fait défiler ---- */
 {const ONG=[['quetes','Quêtes'],['explo','Carnet'],['histoire','Histoire'],['carnet','Runes'],['bestiaire','Bestiaire']],JO=new Set(ONG.map(o=>o[0]));
- for(const[k]of ONG)DO[k]=()=>{UI.l=k};DO.finies=()=>{UI.qf=!UI.qf};
+ for(const[k]of ONG)DO[k]=()=>{UI.at=null;UI.qui=null;UI.l=k};DO.finies=()=>{UI.qf=!UI.qf};
  const Q0=PAN.quetes;PAN.quetes=()=>Q0().replace(/<div class="act"><button data-do="explo">.*?<\/div>/,'').replace('<h3>Terminées</h3>','');
  const tete=(p,l)=>{const h=p.querySelector('h2'),x=p.querySelector('.x');if(!h||!x||h.parentNode!==p)return;const d=document.createElement('div');d.className='tete';p.insertBefore(d,p.firstChild);d.append(x,h);
   if(JO.has(l))d.insertAdjacentHTML('beforeend','<div class="onglets jo">'+ONG.map(([k,n])=>`<button data-do="${k}" class="${k===l?'sel':''}">${n}</button>`).join('')+'</div>')};
@@ -30,3 +30,10 @@
   for(let t=0;t<9;t++){const N=[];for(let i=0;i<Q.count;i++){const y=Q.getY(i),w=clamp((y-1.1)/1.1,0,1)*.6;if(!w)continue;let a=0,b=0,c=0;for(const v of vo[i]){a+=Q.getX(v);b+=Q.getY(v);c+=Q.getZ(v)}const m=vo[i].size;N.push([i,lerp(Q.getX(i),a/m,w),lerp(y,b/m,w),lerp(Q.getZ(i),c/m,w)])}for(const q of N)Q.setXYZ(...q)}
   for(let i=0;i<Q.count;i++)Q.setY(i,Q.getY(i)-.16);const NA=g.attributes.normal,no=new THREE.BufferGeometry();no.setAttribute('position',Q);no.setIndex(g.index);no.computeVertexNormals();const u=NA.array instanceof Float32Array?1:127,R=no.attributes.normal;for(let i=0;i<Q.count;i++)NA.setXYZ(i,R.getX(i)*u,R.getY(i)*u,R.getZ(i)*u);g.computeBoundingSphere();g.computeBoundingBox()};
  W.model=k=>{const g=M0(k);if(FAIT[k]&&!g.userData.ferme){g.userData.ferme=1;try{ferme(g)}catch(e){W.err&&W.err(e)}}return g}}
+/* ---- Rochers, drapeaux, troncs, statues : ils restent pleins. Quand l'un d'eux cache l'héroïne, on voit sa silhouette à travers
+   (seuls les feuillages et les murs des souterrains s'ajourent encore). Ordre : décor, silhouette (là où le décor est devant), puis l'héroïne par-dessus. ---- */
+{const mk=sk=>{const m=new THREE.MeshBasicMaterial({color:new THREE.Color(.2,.29,.44),opacity:.42,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,depthWrite:false,depthFunc:THREE.GreaterDepth,skinning:sk,fog:false});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 pq=projectionMatrix*(mvPosition+vec4(0.,0.,.55,0.));gl_Position.z=pq.z/pq.w*gl_Position.w;}')};m.customProgramCacheKey=()=>'silhouette'+sk;return m},MS=mk(true),MN=mk(false);
+ let S=[],sig='',n=0;const pose=a=>{const l=[];a.root.traverse(m=>{if(!m.isMesh||m.userData.sil||m.isInstancedMesh)return;const t=Array.isArray(m.material)?m.material[0]:m.material;if(!t||t.transparent||t.isShaderMaterial||t.blending!==THREE.NormalBlending)return;l.push(m)});const q=a.root.uuid+l.map(m=>m.id+'.'+m.geometry.id).join();if(q===sig)return;sig=q;for(const o of S)o.parent&&o.parent.remove(o);S=[];
+  for(const m of l){let o;if(m.isSkinnedMesh){o=new THREE.SkinnedMesh(m.geometry,MS);o.bindMode=m.bindMode;m.parent.add(o);o.position.copy(m.position);o.quaternion.copy(m.quaternion);o.scale.copy(m.scale);o.bind(m.skeleton,m.bindMatrix)}else{o=new THREE.Mesh(m.geometry,MN);m.add(o)}o.userData.sil=1;o.frustumCulled=false;o.castShadow=o.receiveShadow=false;o.renderOrder=5;m.renderOrder=6;S.push(o)}};
+ const F0=W.frame;W.frame=(...a)=>{const h=G.h&&G.h.a;if(h&&h.root&&n++%20===0)pose(h);return F0(...a)};
+ const R0=W.reflet;W.reflet=()=>{for(const o of S)o.visible=false;R0();for(const o of S)o.visible=true}}
