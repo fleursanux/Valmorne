@@ -1,7 +1,7 @@
 /* VALMORNE — musiques longues (Suno) : une liste de morceaux par lieu, joués en entier l'un après l'autre, avec un court fondu */
 'use strict';
 {/* pour ajouter un lieu : [fichiers sans .mp3] et, si besoin, une règle dans ou() */
- const AIRS={menu:['air_menu-1','air_menu-2'],'acte1-ville':['air_acte1-ville-1','air_acte1-ville-2'],'acte1-01':['air_acte1-01'],'acte1-09':['air_acte1-09'],'acte1-boss':['air_acte1-boss'],'acte2-ville':['air_acte2-ville'],'acte2-01':['air_acte2-01'],'acte2-09':['air_acte2-09'],'acte2-boss':['air_acte2-boss']},VOL={menu:.62,boss:.62,ville:.55,niveau:.55},FON=3;
+ const AIRS={menu:['air_menu-1','air_menu-2'],'acte1-ville':['air_acte1-ville-1','air_acte1-ville-2'],'acte1-01':['air_acte1-01'],'acte1-09':['air_acte1-09'],'acte1-boss':['air_acte1-boss'],'acte2-ville':['air_acte2-ville'],'acte2-01':['air_acte2-01'],'acte2-09':['air_acte2-09'],'acte2-boss':['air_acte2-boss'],'acte3-ville':['air_acte3-ville'],'acte3-01':['air_acte3-01'],'acte3-09':['air_acte3-09'],'acte3-boss':['air_acte3-boss']},VOL={menu:.62,boss:.62,ville:.55,niveau:.55},FON=3;
  const vol=k=>VOL[k]||VOL[(k.match(/boss|ville/)||['niveau'])[0]]||.55;
  /* lieu exact ; sans morceau à lui, un niveau prend celui de son acte qui lui ressemble (dehors : 01, souterrain : 09), sinon l'ancienne musique */
  const ou=()=>{if(G.mode==='title')return'menu';const L=G.L;if(!L)return null;const ok=(...l)=>l.find(k=>AIRS[k])||null;if(L===G.camp)return ok('acte'+((L.vi||0)+1)+'-ville');if(L.uber)return ok('trone');const a=CHAINE.findIndex(c=>c.includes(L.z));if(a<0)return null;const n='acte'+(a+1)+'-';if(L.mobs.some(m=>m.boss&&m.st&&!m.dead))return ok(n+'boss');return ok(n+'0'+(CHAINE[a].indexOf(L.z)+1),n+(L.ext?'01':'09'))};
