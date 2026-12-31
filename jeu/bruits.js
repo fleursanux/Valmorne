@@ -32,7 +32,7 @@ const MU={},DU={ville:44,donjon:39,dehors:44,boss:44},VO={ville:.5,donjon:.5,deh
 const lieu=()=>{const L=G.L;if(!L)return'ville';if(L.mobs.some(m=>m.boss&&m.st&&!m.dead))return'boss';if(L===G.camp)return'ville';return L.ext?'dehors':'donjon'};
 const joue=(o,n)=>{const X=A.x,s=X.createBufferSource(),g=X.createGain();s.buffer=o.b;g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(1,n+3);g.gain.setValueAtTime(1,n+o.T-3);g.gain.linearRampToValueAtTime(.0001,n+o.T);s.connect(g);g.connect(o.g);s.start(n);s.stop(n+o.T+.05);o.nx=n+o.T-3;(o.s=o.s||[]).push(s);o.s=o.s.slice(-2)};
 A.reglage=()=>{A.maitre();if(A.x)for(const j in MU){const o=MU[j];if(o.b&&o.act)o.g.gain.setTargetAtTime(VO[j]*A.vo('mus'),A.x.currentTime,.08)}};
-A.musiq=()=>{const X=A.x;if(!X||typeof MUSIQUE==='undefined')return;const n=X.currentTime;if(n<att)return;att=n+.25;const on=V()&&G.S.o.mus!==0,k=lieu();A.nx=1e9;if(A.amb)A.amb.gain.value=0;
+A.musiq=()=>{const X=A.x;if(!X||typeof MUSIQUE==='undefined')return;const n=X.currentTime;if(n<att)return;att=n+.25;const on=V()&&G.S.o.mus!==0&&G.mode!=='title'&&!(A.air&&A.air()),k=lieu();A.nx=1e9;if(A.amb)A.amb.gain.value=0;
  if(!MU[k]){MU[k]={};dec(MUSIQUE[k]).then(b=>{const g=X.createGain();g.gain.value=0;g.connect(A.o);MU[k]={b,g,T:Math.min(DU[k],b.duration)}}).catch(()=>{});return}
  for(const j in MU){const o=MU[j];if(!o.b)continue;const act=on&&j===k;if(act&&(!o.nx||n>=o.nx-.3))joue(o,Math.max(n+.02,o.nx&&n<o.nx+1?o.nx:0));if(o.act!==act){o.act=act;o.g.gain.cancelScheduledValues(n);o.g.gain.setTargetAtTime(act?VO[j]*A.vo('mus'):0,n,act?1.2:.9);if(!act)o.fin=n+6}
   if(!act&&o.fin&&n>o.fin){o.s&&o.s.forEach(s=>{try{s.stop()}catch(e){}});o.s=null;o.nx=0;o.fin=0;if(j!==k){delete MU[j]}}}};
