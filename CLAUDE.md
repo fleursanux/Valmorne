@@ -107,3 +107,4 @@
 - App 1.2 : `will-download` range les fichiers `valmorne-<date>.{jpg,mp4,webm,txt}` dans ~/Valmorne/Bugs. Antoine dit « regarde le dossier » : lire /Users/toinou/Valmorne/Bugs par le pont (device_list_dir puis device_stage_files), commencer par les .txt.
 - Musique : 60 prompts Suno dans outils/musique/gen.py ; fichiers attendus menu, prologue, acteN-ville, acteN-01…09 (ordre de CHAINE), acteN-boss, trone, epilogue, mort (.mp3), à déposer dans ~/Valmorne/Musique.
 - airs.js : musiques longues en flux (`AIRS` = lieu → liste de fichiers air_*.mp3, joués l'un après l'autre ; `ou()` = lieu actuel). Préparer un morceau : silences coupés, loudnorm -17, mp3 144k, `air_<nom>.mp3` dans valmorne/. L'ancien moteur (bruits.js) sert là où aucun air n'existe.
+- airs.js : `debloque()` lance un silence dans chaque lecteur pendant l'appui (obligatoire sur iPhone) ; Menu > Sons affiche `A.titre()`. Nouveau morceau : ajouter aussi son titre dans NOM.
