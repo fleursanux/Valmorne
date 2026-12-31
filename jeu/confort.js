@@ -1,9 +1,9 @@
 /* VALMORNE — confort : eau peu profonde que l'on traverse, couvercles qui glissent, râteliers qui se vident, cartes au trésor expliquées, coffre à onglets */
 'use strict';
 /* ================= L'eau : on patauge au lieu de contourner ================= */
-/* une case d'eau devient praticable ; L.wet la distingue du sol sec. La lave reste infranchissable, et l'eau du large aussi. */
+/* une case d'eau devient praticable ; L.wet la distingue du sol sec. La lave reste infranchissable. Dans les régions, toute l'eau se traverse : plus de mur invisible au milieu d'un lac. */
 W.gue=L=>{if(!L||L.th==='forge'||L.wet)return;const N=L.N,g=L.g,w=L.wet=new Uint8Array(N*N),D=new Int16Array(N*N).fill(99),Q=[];for(let k=0;k<N*N;k++)if(g[k]===1){D[k]=0;Q.push(k)}for(let i=0;i<Q.length;i++){const k=Q[i],x=k%N;for(const v of[1,-1,N,-N]){const j=k+v;if(j<0||j>=N*N||v===1&&x===N-1||v===-1&&!x||g[j]!==2||D[j]<=D[k]+1)continue;D[j]=D[k]+1;Q.push(j)}}
- for(let y=3;y<N-3;y++)for(let x=3;x<N-3;x++){const k=y*N+x;if(g[k]===2&&D[k]<5){g[k]=1;w[k]=1}}};
+ for(let y=3;y<N-3;y++)for(let x=3;x<N-3;x++){const k=y*N+x;if(g[k]===2&&D[k]<(L.ext?99:5)){g[k]=1;w[k]=1}}};
 {const R0=W.remailler;if(R0)W.remailler=L=>{const w=L.wet;if(w)for(let k=0;k<w.length;k++)if(w[k])L.g[k]=2;R0(L);if(w)for(let k=0;k<w.length;k++)if(w[k])L.g[k]=1}}
 W.mouille=(L,x,z)=>!!(L.wet&&L.wet[Math.floor(z/CS)*L.N+Math.floor(x/CS)]);
 {const S0=G.fige;G.fige=L=>{W.gue(L);S0(L)};
@@ -83,3 +83,7 @@ UI.zoom=k=>{W.zoom=clamp((W.zoom||1)*k,(W.w<W.h?3.9:2.9)/W.dist,1.45);G.S.o.z=Ma
  addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;if(e0){const n=ecart();UI.zoom(e0/n);e0=n;e.stopImmediatePropagation()}},true);
  for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(!P.delete(e.pointerId))return;if(e0){e0=0;P.clear()}},true);
  for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault(),{passive:false})}
+/* ================= Le passage : une fois la région bien explorée, une flèche dorée suit le vrai chemin jusqu'à lui, et la carte le montre ================= */
+G.guide=L=>{if(!L||!L.g||L.ch||L.cave||L.uber||L===G.camp)return null;const n=L.npcs.find(n=>n.k==='suite'&&!n.cote);if(!n)return null;if(!L.gui){if(L.ext){const[a,b]=G.carnetN(L.z);if(!b||a/b<.7)return null}else{/* un souterrain : aux trois quarts parcouru */if((L.guT||0)>performance.now())return null;L.guT=performance.now()+1500;let v=0,t=0;for(let k=0;k<L.g.length;k++)if(L.g[k]===1){t++;if(L.seen[k])v++}if(v/t<.72)return null}}if(!L.gui){const N=L.N,cx=Math.floor(n.x/CS),cy=Math.floor(n.z/CS);let D=W.flow(L,cx,cy);if(D.reduce((s,v)=>s+(v<9999),0)<40)D=W.flow(L,cx,cy+1);L.gui=D;for(let j=-2;j<3;j++)for(let i=-2;i<3;i++)if(cx+i>0&&cy+j>0&&cx+i<N&&cy+j<N)L.seen[(cy+j)*N+cx+i]=1}return n};
+{const O0=UI.overlay;UI.overlay=()=>{O0();const L=G.L,h=G.h;if(G.mode!=='jeu'||UI.gc||UI.l||UI.r||!h)return;const n=G.guide(L);if(!n||Math.hypot(n.x-h.x,n.z-h.z)<5)return;const N=L.N,D=L.gui;let k=Math.floor(h.z/CS)*N+Math.floor(h.x/CS);if(D[k]>9000){const q=[1,-1,N,-N,N+1,N-1,-N+1,-N-1].map(o=>k+o).sort((a,b)=>D[a]-D[b])[0];if(D[q]>9000)return;k=q}for(let i=0;i<7&&D[k]>0;i++){let b=k;for(const o of[1,-1,N,-N])if(D[k+o]<D[b])b=k+o;if(b===k)break;k=b}
+ const tx=D[k]?(k%N)*CS+1:n.x,tz=D[k]?Math.floor(k/N)*CS+1:n.z,dx=tx-h.x,dz=tz-h.z,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l,r=2.1+Math.sin(G.t*4)*.12,P=(a,b)=>W.proj(h.x+ux*a-uz*b,.06,h.z+uz*a+ux*b),p=[P(r+.75,0),P(r,.42),P(r+.2,0),P(r,-.42)];g2.save();g2.beginPath();p.forEach((q,i)=>i?g2.lineTo(q[0],q[1]):g2.moveTo(q[0],q[1]));g2.closePath();g2.fillStyle='rgba(255,205,96,.9)';g2.strokeStyle='#2a1604';g2.lineWidth=2;g2.fill();g2.stroke();g2.restore()}}

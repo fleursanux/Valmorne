@@ -92,3 +92,7 @@
 - `outils/tests/audit.md` et `improvements.json` : problèmes, priorités, état. `node outils/tests/essai.js jeu` avant chaque envoi (TOUT=1 : toutes les zones). GitHub le relance (« Vérifier le jeu »).
 - `secours.js` : `ERR()` note les incidents dans localStorage `valmorne-incidents` ; F8, ?debug ou 7 appuis sur « Menu » : panneau de réglage. Sauvegarde de secours : clé `valmorne-1-b`.
 - V14 à V17 attendent l'avis d'Antoine : ne pas les appliquer tout seul.
+
+## Passages et eau (31 déc.)
+- confort.js : `W.gue` rend toute l'eau des régions praticable (avant : 5 cases au plus, d'où des murs invisibles). `G.guide(L)` : flèche dorée le long du vrai chemin quand le carnet du lieu atteint 70 % (72 % des cases dans un souterrain).
+- Pour tester plusieurs graines, vider `G.run` ET `G.gar`, sinon la même carte est reprise.
