@@ -1,0 +1,2 @@
+# bash air.sh "fichier source" nom [volume] : prépare un morceau pour le jeu
+O=/home/claude/valmorne; ffmpeg -v error -y -i "$1" -map 0:a -map_metadata -1 -af "areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,loudnorm=I=${3:--18}:TP=-2:LRA=11:linear=true,afade=t=in:d=0.4" -ar 44100 -c:a libmp3lame -b:a 144k $O/air_$2.mp3; echo "$2 $(ffprobe -v error -show_entries format=duration -of csv=p=0 $O/air_$2.mp3) $(ffmpeg -hide_banner -nostats -i $O/air_$2.mp3 -af ebur128 -f null - 2>&1 | grep -E '^ +I:' | tail -1)"
