@@ -8,6 +8,8 @@ app.commandLine.appendSwitch('force_high_performance_gpu');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 if (!app.requestSingleInstanceLock()) app.quit();
 let win;
+/* photos et vidéos de l'onglet Bugs : rangées sans rien demander dans Téléchargements/Valmorne Bugs */
+const BUGS = () => path.join(app.getPath('downloads'), 'Valmorne Bugs');
 const memo = () => path.join(app.getPath('userData'), 'fenetre.json');
 function ouvrir() {
   let f = { width: 1440, height: 900 };
@@ -20,11 +22,16 @@ function ouvrir() {
   win.on('close', () => { try { fs.writeFileSync(memo(), JSON.stringify({ ...win.getNormalBounds(), plein: win.isFullScreen() })); } catch (e) {} });
   /* le jeu reste dans la fenêtre ; tout autre lien s'ouvre dans le navigateur */
   const dehors = u => { if (/^https?:/.test(u)) shell.openExternal(u); };
-  win.webContents.setWindowOpenHandler(({ url }) => { dehors(url); return { action: 'deny' }; });
+  win.webContents.setWindowOpenHandler(({ url }) => { if (url.startsWith(SITE) && url.endsWith('#dossier-bugs')) { try { fs.mkdirSync(BUGS(), { recursive: true }); } catch (e) {} shell.openPath(BUGS()); } else dehors(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(SITE)) { e.preventDefault(); dehors(url); } });
   win.webContents.session.setPermissionRequestHandler((w, p, ok) => ok(['fullscreen', 'pointerLock', 'clipboard-sanitized-write', 'persistent-storage'].includes(p)));
   win.webContents.on('did-fail-load', (e, code, d, url, principal) => { if (principal && code !== -3) { win.loadFile('attente.html'); setTimeout(() => win && !win.isDestroyed() && win.loadURL(SITE), 6000); } });
   win.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && (i.key === 'F11' || (i.alt && i.key === 'Enter'))) { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); } });
+  win.webContents.session.on('will-download', (e, item) => {
+    const nom = path.basename(item.getFilename());
+    if (!/^valmorne-\d+[\w-]*\.(jpg|mp4|webm|txt)$/.test(nom)) return;
+    try { fs.mkdirSync(BUGS(), { recursive: true }); item.setSavePath(path.join(BUGS(), nom)); } catch (err) {}
+  });
   win.loadURL(SITE);
 }
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
