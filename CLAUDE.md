@@ -103,4 +103,4 @@
 - Rochers bfal/bfalb refermés et lissés au premier `W.model`. tete.js : le masque ne garde que sa face avant.
 - `W.trou(s,'999.')` : décor plein, sans ajour (tout sauf feuillages et murs de souterrain) ; silhouette de l'héroïne dans soin.js (renderOrder 5, héroïne 6).
 - `UI.at` = place du dernier marchand visité : `UI.open` et les onglets du journal le remettent à null, sinon la boucle ferme « carnet » dès qu'on est loin d'Aubin.
-- photo.js : Menu > « Photo ou vidéo pour Claude ». Les fenêtres HTML sont redessinées par SVG foreignObject ; envoi par partage (téléphone) ou presse-papiers (ordinateur). Rien ne part tout seul.
+- photo.js : Menu > onglet Bugs (`UI.om==='bugs'`), captures dans IndexedDB `valmorne-captures`, raccourcis Maj+Cmd+1/2 (3 et 5 sont pris par macOS). Les fenêtres HTML sont redessinées par SVG foreignObject ; envoi par partage (téléphone) ou presse-papiers (ordinateur). Rien ne part tout seul.
