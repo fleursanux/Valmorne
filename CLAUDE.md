@@ -104,4 +104,4 @@
 - `W.trou(s,'999.')` : décor plein, sans ajour (tout sauf feuillages et murs de souterrain) ; silhouette de l'héroïne dans soin.js (renderOrder 5, héroïne 6).
 - `UI.at` = place du dernier marchand visité : `UI.open` et les onglets du journal le remettent à null, sinon la boucle ferme « carnet » dès qu'on est loin d'Aubin.
 - photo.js : Menu > onglet Bugs (`UI.om==='bugs'`), captures dans IndexedDB `valmorne-captures`, raccourcis Maj+Cmd+1/2 (3 et 5 sont pris par macOS). Les fenêtres HTML sont redessinées par SVG foreignObject ; envoi par partage (téléphone) ou presse-papiers (ordinateur). Rien ne part tout seul.
-- App 1.1 : `will-download` range les fichiers `valmorne-<date>.{jpg,mp4,webm,txt}` dans Téléchargements/Valmorne Bugs. Antoine dit « regarde le dossier » : lire /Users/toinou/Downloads/Valmorne Bugs par le pont (device_list_dir puis device_stage_files), commencer par les .txt.
+- App 1.2 : `will-download` range les fichiers `valmorne-<date>.{jpg,mp4,webm,txt}` dans ~/Valmorne/Bugs. Antoine dit « regarde le dossier » : lire /Users/toinou/Valmorne/Bugs par le pont (device_list_dir puis device_stage_files), commencer par les .txt.

@@ -8,8 +8,8 @@ app.commandLine.appendSwitch('force_high_performance_gpu');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 if (!app.requestSingleInstanceLock()) app.quit();
 let win;
-/* photos et vidéos de l'onglet Bugs : rangées sans rien demander dans Téléchargements/Valmorne Bugs */
-const BUGS = () => path.join(app.getPath('downloads'), 'Valmorne Bugs');
+/* photos et vidéos de l'onglet Bugs : rangées sans rien demander dans le dossier personnel, Valmorne/Bugs (pas d'autorisation du Mac à donner, contrairement à Téléchargements) */
+const BUGS = () => path.join(app.getPath('home'), 'Valmorne', 'Bugs');
 const memo = () => path.join(app.getPath('userData'), 'fenetre.json');
 function ouvrir() {
   let f = { width: 1440, height: 900 };
@@ -36,6 +36,7 @@ function ouvrir() {
 }
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.whenReady().then(() => {
+  try { fs.mkdirSync(BUGS(), { recursive: true }); } catch (e) {}
   const mac = process.platform === 'darwin';
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     ...(mac ? [{ role: 'appMenu', label: 'Valmorne' }] : []),
@@ -44,4 +45,5 @@ app.whenReady().then(() => {
   ouvrir();
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) ouvrir(); });
 });
-app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+/* la croix quitte vraiment : sinon l'ancienne version reste ouverte après une réinstallation */
+app.on('window-all-closed', () => app.quit());
