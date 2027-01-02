@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Installer Valmorne</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#050506">
+<link rel="icon" type="image/png" href="icones/192.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700&family=Alegreya:wght@400;600&family=Grenze+Gotisch:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--br:#c9a86a;--os:#e6dcc6}*{box-sizing:border-box;min-width:0}body{margin:0;background:#050406;color:var(--os);font:18px/1.55 Alegreya,Georgia,serif}
+header{min-height:min(70vh,620px);display:flex;flex-direction:column;justify-content:flex-end;padding:40px max(22px,8vw) 36px;background:linear-gradient(#05040600 30%,#050406 100%),url(fond.jpg) center 35%/cover}
+h1{font:700 clamp(64px,13vw,140px)/.85 "Grenze Gotisch",Georgia,serif;color:#ecd7a4;margin:0;text-shadow:0 3px 0 #4a1710,0 0 50px #000}header p{max-width:34em;font-size:20px;margin:18px 0 0;text-shadow:0 1px 6px #000}
+main{padding:10px max(22px,8vw) 70px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:44px 48px}h2{font:500 36px/1.05 "Grenze Gotisch",Georgia,serif;color:var(--br);margin:0 0 12px;border-top:2px solid #6b5030;padding-top:16px}
+ol{padding-left:1.25em;margin:14px 0}li{margin:6px 0}a.b{display:block;text-align:center;font:700 20px "Alegreya SC",serif;color:#fff4dc;text-decoration:none;background:linear-gradient(#8c2219,#4a0f0c);border:1px solid #d08a5a;border-radius:3px;padding:14px 18px}a.b:hover{filter:brightness(1.18)}a:focus-visible{outline:2px solid #ffd98a;outline-offset:3px}a{color:#ecd48c}.toi h2{color:#ffd98a}.n{color:#b3a88f;font-size:16.5px}footer{padding:0 max(22px,8vw) 50px;max-width:52em}
+</style></head><body>
+<header><h1>Valmorne</h1><p>Installe le jeu une seule fois. Ensuite, il se met à jour tout seul.</p></header>
+<main>
+<section id="mac"><h2>Mac</h2><a class="b" href="https://github.com/fleursanux/Valmorne/releases/download/applications/Valmorne-Mac.dmg">Télécharger pour Mac</a><ol><li>Ouvre le fichier, puis glisse Valmorne dans Applications.</li><li>Ouvre le jeu. macOS le bloque la première fois, car il n’est pas signé par Apple.</li><li>Va dans Réglages Système, « Confidentialité et sécurité », puis clique sur « Ouvrir quand même ».</li></ol><p class="n">Graphismes ultra. Touches Ctrl, Cmd et F : plein écran.</p></section>
+<section id="win"><h2>Windows</h2><a class="b" href="https://github.com/fleursanux/Valmorne/releases/download/applications/Valmorne-Windows.exe">Télécharger pour Windows</a><ol><li>Ouvre le fichier : le jeu s’installe et crée une icône sur le bureau.</li><li>Si Windows affiche un avertissement, clique sur « Informations complémentaires », puis « Exécuter quand même ».</li></ol><p class="n">Graphismes ultra. Touche F11 : plein écran.</p></section>
+<section id="ios"><h2>iPhone et iPad</h2><a class="b" href="./">Ouvrir le jeu</a><ol><li>Ouvre cette page dans Safari, puis touche le bouton ci-dessus.</li><li>Touche Partager, puis « Sur l’écran d’accueil ».</li><li>Avant de toucher Ajouter, vérifie que l’interrupteur qui ouvre le site comme une app web est allumé. Éteint, l’icône ouvre seulement le navigateur.</li><li>Lance Valmorne depuis sa nouvelle icône.</li></ol></section>
+<section id="android"><h2>Android</h2><a class="b" id="inst" href="./">Ouvrir le jeu</a><ol><li>Ouvre cette page dans Chrome, puis touche le bouton ci-dessus.</li><li>Ouvre le menu ⋮, puis « Installer l’application ».</li></ol></section>
+</main>
+<footer><p>Chaque appareil garde sa propre sauvegarde. Pour continuer ailleurs, ouvre le menu du jeu, « Copier ma sauvegarde », puis colle-la sur l’écran d’accueil de l’autre appareil.</p></footer>
+<script>{const u=navigator.userAgent,k=/iPhone|iPad/.test(u)||/Mac/.test(u)&&navigator.maxTouchPoints>1?'ios':/Android/.test(u)?'android':/Win/.test(u)?'win':/Mac/.test(u)?'mac':'';const s=k&&document.getElementById(k);if(s){s.classList.add('toi');s.parentNode.prepend(s)}}</script>
+</body></html>
