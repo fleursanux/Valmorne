@@ -113,3 +113,8 @@
 - `G.S.o.pc` = 2 : HD sur ordinateur sauf choix manuel ; le ralentissement automatique baisse `W.quality` pour la séance sans toucher `G.S.o.q` (ordinateur).
 - Sol : `directSpecular` plafonné dans W.matiere (plus de taches blanches). Village marais : lanternes chaudes, eauMat, `L.eau` obligatoire sinon boucle de rendu.
 - Villes : toutes passent par W.dehors (camp compris, TH.camp.ext). `DEC`=24 pas de décalage des coordonnées (VILLES déjà décalé ; dans AMENAGE, `L.outil`, `flS`, `soS`, `lum` décalent tout seuls, `L.brut` non). `QUARTIERS` garnit, `W.abords` + `ABORDS` dessine le paysage par paquets, `LEGER` simplifie les modèles lointains. Caméra de l'accueil : demarre.js ligne 6.
+
+## Matières et meubles (2 janvier 2027)
+- `matiere.js` : `W.matVraie()` = matière commune de tous les modèles sans image (attributs `mw` bois/fer/tissu/minéral et `fp` sens de la fibre, image `W.tuileMat()` fabriquée au démarrage). Les anciens modèles sont reconnus à la couleur (`habille`). Bourrasques de sable dans `G.cielPas`.
+- `meubles.js` : `PLANS` = meubles refaits en pièces (fixe, chute, tiroir, drap, manche), `REAC` = réaction de chaque objet fouillé, `W.eclate(m,k)` = casse un modèle en morceaux de lui-même (table `ECL`), `W.vole` = une pièce tombe et se pose à plat. Hasard de fabrication propre (`SEM`/`R`), jamais `HAS()`.
+- Piège three.js : `r1`, `r4`… sont des macros dans les shaders. `W.grain` doit s'ancrer sur la ligne `float roughnessFactor=mix(.84…` (skinMat a déjà remplacé l'include).
