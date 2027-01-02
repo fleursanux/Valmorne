@@ -9,6 +9,6 @@ G.tick=(dt,raw=dt)=>{if(!G.L)return;
  let gd=dt;if(G.sl>0){G.sl-=dt;gd=dt*G.slk}G.step(gd);if(UI.at&&UI.l&&['marchand','creuset','coffre','portail','balise','merc','carnet','soin','contrats','renc'].includes(UI.l)&&Math.hypot(G.h.x-UI.at[0],G.h.z-UI.at[1])>3.5){UI.close()}
  W.frame(G.L,G.h.x,G.h.z,dt,G.t);UI.overlay();bt-=dt;if(bt<=0){bt=.07;UI.bar()}
  /* si l'appareil rame, on allège tout seul */
- if(raw>.045)slow+=raw;/* 30 images par seconde (économie d'énergie de l'iPhone) n'est pas une panne */else slow=Math.max(0,slow-raw*2);if(slow>5&&G.S.o.q>0){slow=0;G.S.o.q--;W.setQuality(G.S.o.q);UI.log('Graphismes allégés pour rester fluide.')}};
+ if(raw>.045)slow+=raw;/* 30 images par seconde (économie d'énergie de l'iPhone) n'est pas une panne */else slow=Math.max(0,slow-raw*2);if(slow>5&&W.quality>(TEL?0:1)){slow=0;W.setQuality(W.quality-1);if(TEL)G.S.o.q=W.quality;UI.log('Graphismes allégés pour rester fluide, jusqu’au prochain lancement.')}};
 try{G.load();W.init(V);W.quality=G.S.o.q;W.resize();W.setQuality(G.S.o.q);window.claude?.hot?.snapshot?.(()=>({save:G.S}));setInterval(()=>{if(G.c&&G.mode==='jeu')G.save()},15000);G.start=()=>{UI.title();requestAnimationFrame(n=>{last=n;loop(n)})};(window.claude?.hot?.ready?window.claude.hot.ready(d=>{if(d&&d.save)G.S=d.save;G.start()}):G.start())}
 catch(e){$('#charge').textContent='La 3D n’a pas pu démarrer dans ce navigateur ('+e.message+'). Essaie avec Chrome ou Safari à jour.';console.error(e)}

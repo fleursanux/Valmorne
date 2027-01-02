@@ -4,7 +4,7 @@ const ROM=['I','II','III','IV','V'],ACTEZ={6:0,0:0,9:1,1:1,7:2,2:2,10:3,3:3,8:4,
 Object.assign(TH,{
  sylve:{ext:1,sol:['pre',0xb0b8a0,'#111'],mur:['roche',0x5a6450,'#111'],hemi:.56,moon:1.05,fog:0x07110c,sky:0x9cd0a8,torch:0xffb050,fn:19,ff:38,herbe:[.2,.32,.13],chemin:[.36,.28,.18],loin:[.11,.18,.09]},
  safran:{ext:1,sol:['neige',0xe8cc98,'#111'],mur:['brique',0xa8804e,'#2a1c0c'],hemi:.72,moon:1.55,fog:0x1a1008,sky:0xffd09a,torch:0xffa040,fn:20,ff:40,herbe:[.5,.38,.22],chemin:[.58,.46,.3],loin:[.44,.32,.18]},
- marais:{ext:1,sol:['pre',0xa0a8a0,'#111'],mur:['roche',0x4c5a5a,'#111'],hemi:.5,moon:1,fog:0x060d12,sky:0x88b8d0,torch:0x70e0ff,fn:18,ff:36,herbe:[.2,.28,.2],chemin:[.3,.26,.2],loin:[.08,.13,.13]},
+ marais:{ext:1,sol:['pre',0xa0a8a0,'#111'],mur:['roche',0x4c5a5a,'#111'],hemi:.5,moon:1,fog:0x060d12,sky:0x88b8d0,torch:0xffb868,fn:18,ff:36,herbe:[.2,.28,.2],chemin:[.3,.26,.2],loin:[.08,.13,.13]},
  bastion:{ext:1,sol:['neige',0xe4e8f0,'#111'],mur:['roche',0x7c8494,'#111'],hemi:.58,moon:1.2,fog:0x0b111c,sky:0xb0c8f0,torch:0xff9440,fn:19,ff:39,herbe:[.74,.8,.92],chemin:[.48,.5,.58],loin:[.66,.72,.86]}});
 /* V : R salles (cases), M maisons (cases), sp arrivée, tp portail de parchemin, comp places des compagnons ; positions en pas */
 const VILLES=[
@@ -45,10 +45,10 @@ const AMENAGE={
   for(const[x,z,r]of[[35.8,22.6,.1],[31.2,34.6,2.9],[25.8,24.4,.7]]){p('auvent',x,z,r,0);for(const i of[-.8,0,.8])W.solid(L,x+Math.cos(r)*i,z-Math.sin(r)*i,.42)}
   for(const[x,z,s]of[[22.6,30.4,1],[38.8,31.6,.9],[17.4,35.4,1.1],[34,38.4,1],[44,34,1.15]])p('palmier',x,z,x*2,.3,s);
   for(const[x,z]of[[26.6,21.6],[30.8,21.4],[37.6,27],[21.4,34],[40.4,39]])lum(L,'brasero',x,z,0,1.5,.45);for(const[x,z]of[[37.8,22.8],[33.4,33.6],[24,23.4],[28.6,36.4],[42.4,29]])p('jarre',x,z,x,.4,1.1);p('banniere',25.4,20.6,0,.15);p('banniere',32,20.6,0,.15);p('tonneau',42,27,0,.4);p('caisse',38.4,23.4,.3,.45);p('caisse',39,24.4,1,.45);p('charrette',19.4,38.6,.8,1)},
- marais(L,V){const p=L.outil;commun(L,V,0x4c5a5a);{const g=new THREE.PlaneGeometry(110,110).rotateX(-1.5708),m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x07161a,roughness:.22,metalness:.2,emissive:0x020a0d}));m.position.set(30,-.34,30);m.receiveShadow=true;L.group.add(m)}
-  for(let i=-3;i<4;i++)for(let j=-1;j<2;j++)if(Math.abs(i)<3||!j){const m=p('ponton',30+i*2.02,29+j*2.02,(i+j)%2?1.571:0,0,1.04);m.position.y=-.02;m.scale.y=.45}
+ marais(L,V){const p=L.outil;commun(L,V,0x4c5a5a);{const g=new THREE.PlaneGeometry(110,110).rotateX(-1.5708),m=new THREE.Mesh(g,W.eauMat({color:0x0a1a1c}));m.position.set(30,-.34,30);m.receiveShadow=true;L.group.add(m);L.eau=m}
+  for(let i=-3;i<4;i++)for(let j=-1;j<2;j++)if(Math.abs(i)<3||!j){const m=p('ponton',30+i*2.02,29+j*2.02,0,0,1.04);m.position.y=-.02;m.scale.y=.45}
   for(const[x,z,r]of[[12.4,31,.6],[43.6,36.4,2.2],[33.6,42.4,1.2],[13,38.6,-.5],[40.4,41,.2]]){const m=p('barque',x,z,r,0,1.15);m.position.y=-.36;const b=L.barq=L.barq||[];b.push(m)}
-  p('filet',25,24.4,.5,0);p('filet',36.6,30.2,1.9,0);W.solid(L,25,24.4,.6);W.solid(L,36.6,30.2,.6);for(const[x,z,r]of[[24.6,31.8,2],[34.6,26,0],[29.6,34.6,1],[20.6,32,1.4],[39.8,33,3.2],[30.4,20.4,-.4]])lum(L,'lanterne',x,z,r,1.35,.22,0,0,0x70e0ff);
+  p('filet',25,24.4,.5,0);p('filet',36.6,30.2,1.9,0);W.solid(L,25,24.4,.6);W.solid(L,36.6,30.2,.6);for(const[x,z,r]of[[24.6,31.8,2],[34.6,26,0],[29.6,34.6,1],[20.6,32,1.4],[39.8,33,3.2],[30.4,20.4,-.4]])lum(L,'lanterne',x,z,r,.62,.22);
   p('tonneau',35.4,22.4,0,.4);p('tonneau',36.2,23.1,0,.4);p('caisse',31.4,22,.5,.45);p('caisse',40.2,29.2,.2,.45);p('jarre',34.8,34,0,.4)},
  bastion(L,V){const p=L.outil;commun(L,V,0x7c8494);p('statue',31.4,29.2,.785,.8,1.25);p('donjon',42.4,21.4,-.5,1.5,1.05);p('donjon',18.2,21.6,.4,1.5,1);p('donjon',26.6,16.6,.2,1.5,.9);p('donjon',32.6,16.6,-.2,1.5,.9);
   for(const[x,z]of[[28,26.4],[35.2,31],[22.6,34.6],[33.4,22],[40,34.4],[27.4,21.6]])lum(L,'brasero',x,z,0,1.7,.45);p('banniere',27.4,19.6,0,.15);p('banniere',31.8,19.6,0,.15);p('banniere',29.4,30.8,.785,.15);p('banniere',33.4,30.6,.785,.15);

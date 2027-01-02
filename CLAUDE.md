@@ -108,3 +108,7 @@
 - Musique : 60 prompts Suno dans outils/musique/gen.py ; fichiers attendus menu, prologue, acteN-ville, acteN-01…09 (ordre de CHAINE), acteN-boss, trone, epilogue, mort (.mp3), à déposer dans ~/Valmorne/Musique.
 - airs.js : musiques longues en flux (`AIRS` = lieu → liste de fichiers air_*.mp3, joués l'un après l'autre ; `ou()` = lieu actuel). Préparer un morceau : silences coupés, loudnorm -17, mp3 144k, `air_<nom>.mp3` dans valmorne/. L'ancien moteur (bruits.js) sert là où aucun air n'existe.
 - airs.js : `debloque()` lance un silence dans chaque lecteur pendant l'appui (obligatoire sur iPhone) ; Menu > Sons affiche `A.titre()`. Nouveau morceau : ajouter aussi son titre dans NOM.
+
+## 2 janvier 2027 (captures d'Antoine)
+- `G.S.o.pc` = 2 : HD sur ordinateur sauf choix manuel ; le ralentissement automatique baisse `W.quality` pour la séance sans toucher `G.S.o.q` (ordinateur).
+- Sol : `directSpecular` plafonné dans W.matiere (plus de taches blanches). Village marais : lanternes chaudes, eauMat, `L.eau` obligatoire sinon boucle de rendu.
