@@ -37,3 +37,6 @@
   for(const m of l){let o;if(m.isSkinnedMesh){o=new THREE.SkinnedMesh(m.geometry,MS);o.bindMode=m.bindMode;m.parent.add(o);o.position.copy(m.position);o.quaternion.copy(m.quaternion);o.scale.copy(m.scale);o.bind(m.skeleton,m.bindMatrix)}else{o=new THREE.Mesh(m.geometry,MN);m.add(o)}o.userData.sil=1;o.frustumCulled=false;o.castShadow=o.receiveShadow=false;o.renderOrder=5;m.renderOrder=6;S.push(o)}};
  const F0=W.frame;W.frame=(...a)=>{const h=G.h&&G.h.a;if(h&&h.root&&n++%20===0)pose(h);return F0(...a)};
  const R0=W.reflet;W.reflet=()=>{for(const o of S)o.visible=false;R0();for(const o of S)o.visible=true}}
+/* les abords des villes, bâtis avant l'arrivée des modèles détaillés, sont remis à jour */
+{const D0=W.decorPret;W.decorPret=(...a)=>{const r=D0(...a);W.abordsPret&&W.abordsPret();return r}}
+{const D0=W.dmat,C={};W.dmat=(k,c)=>{const m=D0(k,c);if(k!=='foin'||Array.isArray(m))return m;return C[m.uuid]||(C[m.uuid]=(()=>{const q=m.clone();q.onBeforeCompile=m.onBeforeCompile;q.customProgramCacheKey=m.customProgramCacheKey;q.color.copy(m.color).multiply(new THREE.Color(.5,.4,.32));return q})())}}

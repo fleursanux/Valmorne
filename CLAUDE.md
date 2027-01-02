@@ -112,3 +112,4 @@
 ## 2 janvier 2027 (captures d'Antoine)
 - `G.S.o.pc` = 2 : HD sur ordinateur sauf choix manuel ; le ralentissement automatique baisse `W.quality` pour la séance sans toucher `G.S.o.q` (ordinateur).
 - Sol : `directSpecular` plafonné dans W.matiere (plus de taches blanches). Village marais : lanternes chaudes, eauMat, `L.eau` obligatoire sinon boucle de rendu.
+- Villes : toutes passent par W.dehors (camp compris, TH.camp.ext). `DEC`=24 pas de décalage des coordonnées (VILLES déjà décalé ; dans AMENAGE, `L.outil`, `flS`, `soS`, `lum` décalent tout seuls, `L.brut` non). `QUARTIERS` garnit, `W.abords` + `ABORDS` dessine le paysage par paquets, `LEGER` simplifie les modèles lointains. Caméra de l'accueil : demarre.js ligne 6.
